@@ -32,39 +32,49 @@ function FormPengajuan() {
   const [alamat, setAlamat] = useState("");
   const [layanan, setLayanan] = useState(layananTerpilih);
   const [keperluan, setKeperluan] = useState("");
-  const [dokumen, setDokumen] = useState<File | null>(null);
+  const [dokumen, setDokumen] = useState<File[]>([]);
   const [pesanFile, setPesanFile] = useState("");
 
   const tutupSidebar = () => setSidebarTerbuka(false);
 
-  function handleFileChange(file: File | undefined) {
-    setPesanFile("");
+  function handleFileChange(files: FileList | null) {
+  setPesanFile("");
 
-    if (!file) {
-      setDokumen(null);
-      return;
-    }
-
-    const formatDiizinkan = [
-      "application/pdf",
-      "image/jpeg",
-      "image/png",
-    ];
-
-    if (!formatDiizinkan.includes(file.type)) {
-      setDokumen(null);
-      setPesanFile("Format file harus PDF, JPG, atau PNG.");
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setDokumen(null);
-      setPesanFile("Ukuran file maksimal 5 MB.");
-      return;
-    }
-
-    setDokumen(file);
+  if (!files || files.length === 0) {
+    setDokumen([]);
+    return;
   }
+
+  const formatDiizinkan = [
+    "application/pdf",
+    "image/jpeg",
+    "image/png",
+  ];
+
+  const daftarFile = Array.from(files);
+
+  const fileTidakValid = daftarFile.find(
+    (file) => !formatDiizinkan.includes(file.type)
+  );
+
+  if (fileTidakValid) {
+    setDokumen([]);
+    setPesanFile("Semua file harus berformat PDF, JPG, atau PNG.");
+    return;
+  }
+
+  const fileTerlaluBesar = daftarFile.find(
+    (file) => file.size > 5 * 1024 * 1024
+  );
+
+  if (fileTerlaluBesar) {
+    setDokumen([]);
+    setPesanFile("Setiap file memiliki batas ukuran maksimal 5 MB.");
+    return;
+  }
+
+  setDokumen(daftarFile);
+}
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -430,70 +440,94 @@ function FormPengajuan() {
               </div>
             </section>
 
-            {/* DOKUMEN */}
-            <section>
-              <div className="mb-5 border-b border-slate-100 pb-4">
-                <h2 className="text-lg font-extrabold text-slate-900">
-                  03. Dokumen Pendukung
-                </h2>
-                <p className="mt-1 text-sm leading-6 text-slate-500">
-                  Unggah dokumen yang diperlukan untuk mendukung pengajuan.
-                </p>
-              </div>
+            
+{/* DOKUMEN */}
+<section>
+  <div className="mb-5 border-b border-slate-100 pb-4">
+    <h2 className="text-lg font-extrabold text-slate-900">
+      03. Dokumen Pendukung
+    </h2>
+    <p className="mt-1 text-sm leading-6 text-slate-500">
+      Unggah satu atau beberapa dokumen yang diperlukan untuk mendukung pengajuan.
+    </p>
+  </div>
 
-              <label
-                htmlFor="dokumen"
-                className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-6 text-center transition hover:border-blue-300 hover:bg-blue-50/50 sm:p-8"
-              >
-                <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-3xl">
-                  📁
-                </span>
-                <span className="text-sm font-bold text-slate-800">
-                  Klik untuk memilih dokumen
-                </span>
-                <span className="mt-2 text-xs leading-5 text-slate-500">
-                  Format PDF, JPG, atau PNG. Maksimal 5 MB.
-                </span>
+  <label
+    htmlFor="dokumen"
+    className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-6 text-center transition hover:border-blue-300 hover:bg-blue-50/50 sm:p-8"
+  >
+    <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-3xl">
+      📁
+    </span>
 
-                <input
-                  id="dokumen"
-                  type="file"
-                  accept=".pdf,.jpg,.jpeg,.png"
-                  onChange={(e) => handleFileChange(e.target.files?.[0])}
-                  className="sr-only"
-                />
-              </label>
+    <span className="text-sm font-bold text-slate-800">
+      Klik untuk memilih beberapa dokumen
+    </span>
 
-              {dokumen && (
-                <div className="mt-4 flex min-w-0 items-center gap-3 rounded-xl border border-green-200 bg-green-50 p-4">
-                  <span className="text-2xl">📄</span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-green-800">
-                      {dokumen.name}
-                    </p>
-                    <p className="text-xs text-green-700">
-                      {(dokumen.size / 1024 / 1024).toFixed(2)} MB · File dipilih
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDokumen(null);
-                      setPesanFile("");
-                    }}
-                    className="shrink-0 rounded-lg px-3 py-2 text-xs font-bold text-red-600 transition hover:bg-red-100"
-                  >
-                    Hapus
-                  </button>
-                </div>
-              )}
+    <span className="mt-2 text-xs leading-5 text-slate-500">
+      PDF, JPG, atau PNG. Maksimal 5 MB per file.
+    </span>
 
-              {pesanFile && (
-                <p className="mt-3 text-sm font-semibold text-red-600">
-                  {pesanFile}
-                </p>
-              )}
-            </section>
+    <input
+      id="dokumen"
+      type="file"
+      multiple
+      accept=".pdf,.jpg,.jpeg,.png"
+      onChange={(e) => handleFileChange(e.target.files)}
+      className="sr-only"
+    />
+  </label>
+
+  {dokumen.length > 0 && (
+    <div className="mt-4 space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-bold text-slate-800">
+          Dokumen Terpilih
+        </p>
+        <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700">
+          {dokumen.length} File
+        </span>
+      </div>
+
+      {dokumen.map((file, index) => (
+        <div
+          key={`${file.name}-${index}`}
+          className="flex min-w-0 items-center gap-3 rounded-xl border border-green-200 bg-green-50 p-4"
+        >
+          <span className="text-2xl">📄</span>
+
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-bold text-green-800">
+              {file.name}
+            </p>
+            <p className="text-xs text-green-700">
+              {(file.size / 1024 / 1024).toFixed(2)} MB
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              setDokumen((sebelumnya) =>
+                sebelumnya.filter((_, i) => i !== index)
+              )
+            }
+            className="shrink-0 rounded-lg px-3 py-2 text-xs font-bold text-red-600 transition hover:bg-red-100"
+          >
+            Hapus
+          </button>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {pesanFile && (
+    <p className="mt-3 text-sm font-semibold text-red-600">
+      {pesanFile}
+    </p>
+  )}
+</section>
+
 
             {/* INFORMASI */}
             <div className="rounded-xl border border-blue-100 bg-blue-50 p-4">
