@@ -4,7 +4,19 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
-const dataPermohonan = [
+type StatusPermohonan = "Menunggu" | "Diproses" | "Selesai" | "Perlu Revisi";
+
+type Permohonan = {
+  nomor: string;
+  nama: string;
+  nik: string;
+  layanan: string;
+  tanggal: string;
+  status: StatusPermohonan;
+  catatan: string;
+};
+
+const dataAwal: Permohonan[] = [
   {
     nomor: "SR-2026-021",
     nama: "Andi Saputra",
@@ -12,6 +24,7 @@ const dataPermohonan = [
     layanan: "Surat Keterangan Domisili",
     tanggal: "16 Desember 2026",
     status: "Menunggu",
+    catatan: "",
   },
   {
     nomor: "SR-2026-020",
@@ -20,6 +33,7 @@ const dataPermohonan = [
     layanan: "Surat Keterangan Usaha",
     tanggal: "16 Desember 2026",
     status: "Diproses",
+    catatan: "",
   },
   {
     nomor: "SR-2026-019",
@@ -28,6 +42,7 @@ const dataPermohonan = [
     layanan: "Surat Keterangan Pindah",
     tanggal: "15 Desember 2026",
     status: "Selesai",
+    catatan: "",
   },
   {
     nomor: "SR-2026-018",
@@ -36,6 +51,7 @@ const dataPermohonan = [
     layanan: "Surat Keterangan Tidak Mampu",
     tanggal: "15 Desember 2026",
     status: "Perlu Revisi",
+    catatan: "Mohon lengkapi dokumen pendukung.",
   },
   {
     nomor: "SR-2026-017",
@@ -44,171 +60,318 @@ const dataPermohonan = [
     layanan: "Surat Keterangan Kelahiran",
     tanggal: "14 Desember 2026",
     status: "Menunggu",
+    catatan: "",
   },
 ];
 
-const warnaStatus: Record<string, string> = {
+const warnaStatus: Record<StatusPermohonan, string> = {
   Menunggu: "bg-orange-100 text-orange-700",
   Diproses: "bg-blue-100 text-blue-700",
   Selesai: "bg-green-100 text-green-700",
   "Perlu Revisi": "bg-red-100 text-red-700",
 };
 
+const menuAdmin = [
+  { href: "/admin", label: "Dashboard", icon: "📊" },
+  { href: "/admin/permohonan", label: "Data Permohonan", icon: "📋" },
+  { href: "/admin/masyarakat", label: "Data Masyarakat", icon: "👥" },
+  { href: "/admin/layanan", label: "Kelola Layanan", icon: "📄" },
+  { href: "/admin/laporan", label: "Laporan", icon: "📈" },
+];
+
 export default function PermohonanAdminPage() {
+  const [dataPermohonan, setDataPermohonan] = useState(dataAwal);
   const [pencarian, setPencarian] = useState("");
   const [filterStatus, setFilterStatus] = useState("Semua");
-  const [detail, setDetail] = useState<(typeof dataPermohonan)[number] | null>(null);
+  const [detail, setDetail] = useState<Permohonan | null>(null);
+  const [sidebarTerbuka, setSidebarTerbuka] = useState(false);
+  const [modeEdit, setModeEdit] = useState(false);
+  const [statusBaru, setStatusBaru] = useState<StatusPermohonan>("Menunggu");
+  const [catatanBaru, setCatatanBaru] = useState("");
+  const [pesan, setPesan] = useState("");
 
   const hasilFilter = useMemo(() => {
     return dataPermohonan.filter((item) => {
+      const kataKunci = pencarian.toLowerCase();
+
       const cocokPencarian =
-        item.nama.toLowerCase().includes(pencarian.toLowerCase()) ||
-        item.nomor.toLowerCase().includes(pencarian.toLowerCase()) ||
-        item.layanan.toLowerCase().includes(pencarian.toLowerCase());
+        item.nama.toLowerCase().includes(kataKunci) ||
+        item.nomor.toLowerCase().includes(kataKunci) ||
+        item.layanan.toLowerCase().includes(kataKunci) ||
+        item.nik.includes(kataKunci);
 
       const cocokStatus =
         filterStatus === "Semua" || item.status === filterStatus;
 
       return cocokPencarian && cocokStatus;
     });
-  }, [pencarian, filterStatus]);
+  }, [dataPermohonan, pencarian, filterStatus]);
+
+  const statistik = [
+    { label: "Semua Permohonan", status: "Semua", icon: "📋", warna: "blue" },
+    { label: "Menunggu", status: "Menunggu", icon: "⏳", warna: "orange" },
+    { label: "Diproses", status: "Diproses", icon: "⚙️", warna: "indigo" },
+    { label: "Selesai", status: "Selesai", icon: "✓", warna: "green" },
+    { label: "Perlu Revisi", status: "Perlu Revisi", icon: "!", warna: "red" },
+  ];
+
+  function bukaDetail(item: Permohonan) {
+    setDetail(item);
+    setStatusBaru(item.status);
+    setCatatanBaru(item.catatan);
+    setModeEdit(false);
+    setPesan("");
+  }
+
+  function simpanPerubahan() {
+    if (statusBaru === "Perlu Revisi" && !catatanBaru.trim()) {
+      setPesan("Mohon isi catatan revisi untuk pemohon.");
+      return;
+    }
+
+    if (!detail) return;
+
+    const dataDiperbarui = {
+      ...detail,
+      status: statusBaru,
+      catatan: catatanBaru.trim(),
+    };
+
+    setDataPermohonan((sebelumnya) =>
+      sebelumnya.map((item) =>
+        item.nomor === detail.nomor ? dataDiperbarui : item
+      )
+    );
+
+    setDetail(dataDiperbarui);
+    setModeEdit(false);
+    setPesan("Status permohonan berhasil diperbarui.");
+  }
 
   return (
-    <main className="min-h-screen bg-slate-100 md:flex">
-      <aside className="w-full bg-slate-950 text-white md:min-h-screen md:w-64 md:shrink-0">
-        <div className="border-b border-slate-800 p-6">
-          <h1 className="text-xl font-extrabold">E-SURAT DESA</h1>
-          <p className="mt-1 text-xs text-slate-400">Panel Administrasi Desa</p>
+    <main className="min-h-screen bg-slate-100">
+      {/* MOBILE OVERLAY */}
+      {sidebarTerbuka && (
+        <button
+          type="button"
+          aria-label="Tutup menu"
+          onClick={() => setSidebarTerbuka(false)}
+          className="fixed inset-0 z-40 bg-slate-950/60 md:hidden"
+        />
+      )}
+
+      {/* SIDEBAR */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-slate-950 text-white transition-transform duration-300 md:w-64 md:translate-x-0 ${
+          sidebarTerbuka ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="flex items-center justify-between border-b border-slate-800 p-6">
+          <div>
+            <h1 className="text-xl font-extrabold">E-SURAT DESA</h1>
+            <p className="mt-1 text-xs text-slate-400">
+              Panel Administrasi Desa
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setSidebarTerbuka(false)}
+            className="text-2xl text-slate-400 hover:text-white md:hidden"
+          >
+            ×
+          </button>
         </div>
 
-        <nav className="space-y-2 p-4">
-          <Link href="/admin" className="block rounded-xl px-4 py-3 text-sm text-slate-300 hover:bg-slate-800">
-            📊 Dashboard
-          </Link>
-          <Link href="/admin/permohonan" className="block rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold">
-            📋 Data Permohonan
-          </Link>
-          <Link href="/admin/masyarakat" className="block rounded-xl px-4 py-3 text-sm text-slate-300 hover:bg-slate-800">
-            👥 Data Masyarakat
-          </Link>
-          <Link href="/admin/layanan" className="block rounded-xl px-4 py-3 text-sm text-slate-300 hover:bg-slate-800">
-            📄 Kelola Layanan
-          </Link>
-          <Link href="/admin/laporan" className="block rounded-xl px-4 py-3 text-sm text-slate-300 hover:bg-slate-800">
-            📈 Laporan
-          </Link>
+        <nav className="flex-1 space-y-2 overflow-y-auto p-4">
+          {menuAdmin.map((menu) => (
+            <Link
+              key={menu.href}
+              href={menu.href}
+              onClick={() => setSidebarTerbuka(false)}
+              className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition ${
+                menu.href === "/admin/permohonan"
+                  ? "bg-blue-700 font-semibold text-white"
+                  : "text-slate-300 hover:bg-slate-800 hover:text-white"
+              }`}
+            >
+              <span>{menu.icon}</span>
+              {menu.label}
+            </Link>
+          ))}
         </nav>
 
         <div className="border-t border-slate-800 p-4">
-          <Link href="/admin" className="block rounded-xl px-4 py-3 text-sm text-slate-300 hover:bg-slate-800">
-            ← Dashboard
+          <Link
+            href="/"
+            className="block rounded-xl px-4 py-3 text-sm text-slate-300 transition hover:bg-slate-800 hover:text-white"
+          >
+            ← Kembali ke Beranda
           </Link>
         </div>
       </aside>
 
-      <section className="min-w-0 flex-1">
-        <header className="border-b border-slate-200 bg-white px-6 py-5 md:px-8">
-          <h2 className="text-xl font-extrabold text-slate-900">
-            Data Permohonan
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Kelola dan periksa pengajuan surat masyarakat.
-          </p>
+      {/* MAIN AREA */}
+      <section className="min-w-0 md:ml-64">
+        {/* HEADER */}
+        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-4 backdrop-blur sm:px-6 md:px-8">
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setSidebarTerbuka(true)}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-xl text-slate-700 md:hidden"
+            >
+              ☰
+            </button>
+
+            <div className="min-w-0">
+              <h2 className="text-lg font-extrabold text-slate-900 sm:text-xl">
+                Data Permohonan
+              </h2>
+              <p className="mt-1 hidden text-sm text-slate-500 sm:block">
+                Kelola dan periksa pengajuan surat masyarakat.
+              </p>
+            </div>
+          </div>
         </header>
 
-        <div className="space-y-6 p-6 md:p-8">
+        <div className="space-y-6 p-4 sm:p-6 md:p-8">
+          {/* PAGE TITLE */}
           <div>
-            <h3 className="text-2xl font-extrabold text-slate-900">
+            <h3 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
               Daftar Permohonan Surat
             </h3>
-            <p className="mt-2 text-sm text-slate-600">
-              Cari permohonan berdasarkan nama, nomor, atau jenis layanan.
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              Pantau, periksa, dan kelola status pengajuan surat
+              masyarakat.
             </p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {["Semua", "Menunggu", "Diproses", "Selesai"].map((status) => (
-              <button
-                key={status}
-                type="button"
-                onClick={() => setFilterStatus(status)}
-                className={`rounded-xl border p-4 text-left transition ${
-                  filterStatus === status
-                    ? "border-blue-600 bg-blue-50"
-                    : "border-slate-200 bg-white hover:border-blue-300"
-                }`}
-              >
-                <p className="text-sm font-semibold text-slate-600">{status}</p>
-                <p className="mt-2 text-2xl font-extrabold text-slate-900">
-                  {status === "Semua"
-                    ? dataPermohonan.length
-                    : dataPermohonan.filter((item) => item.status === status).length}
-                </p>
-              </button>
-            ))}
+          {/* STATISTICS */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+            {statistik.map((item) => {
+              const jumlah =
+                item.status === "Semua"
+                  ? dataPermohonan.length
+                  : dataPermohonan.filter(
+                      (data) => data.status === item.status
+                    ).length;
+
+              return (
+                <button
+                  key={item.status}
+                  type="button"
+                  onClick={() => setFilterStatus(item.status)}
+                  className={`rounded-2xl border p-4 text-left transition sm:p-5 ${
+                    filterStatus === item.status
+                      ? "border-blue-500 bg-blue-50 shadow-sm"
+                      : "border-slate-200 bg-white hover:border-blue-300"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold leading-5 text-slate-500 sm:text-sm">
+                      {item.label}
+                    </p>
+                    <span className="text-lg">{item.icon}</span>
+                  </div>
+
+                  <p className="mt-3 text-2xl font-extrabold text-slate-900 sm:text-3xl">
+                    {jumlah}
+                  </p>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex flex-col gap-4 md:flex-row">
-              <input
-                type="text"
-                value={pencarian}
-                onChange={(e) => setPencarian(e.target.value)}
-                placeholder="Cari nama, nomor permohonan, atau layanan..."
-                className="form-input w-full flex-1"
-              />
+          {/* TABLE CARD */}
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="border-b border-slate-100 p-4 sm:p-5">
+              <h4 className="font-bold text-slate-900">
+                Daftar Pengajuan Masyarakat
+              </h4>
+              <p className="mt-1 text-xs text-slate-500 sm:text-sm">
+                Gunakan pencarian dan filter untuk menemukan permohonan.
+              </p>
 
-              <select
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
-                className="form-input w-full md:w-56"
-              >
-                <option value="Semua">Semua Status</option>
-                <option value="Menunggu">Menunggu</option>
-                <option value="Diproses">Diproses</option>
-                <option value="Selesai">Selesai</option>
-                <option value="Perlu Revisi">Perlu Revisi</option>
-              </select>
+              <div className="mt-5 flex flex-col gap-3 md:flex-row">
+                <input
+                  type="text"
+                  value={pencarian}
+                  onChange={(e) => setPencarian(e.target.value)}
+                  placeholder="Cari nama, NIK, nomor, atau layanan..."
+                  className="form-input min-w-0 flex-1"
+                />
+
+                <select
+                  value={filterStatus}
+                  onChange={(e) => setFilterStatus(e.target.value)}
+                  className="form-input w-full md:w-56"
+                >
+                  <option value="Semua">Semua Status</option>
+                  <option value="Menunggu">Menunggu</option>
+                  <option value="Diproses">Diproses</option>
+                  <option value="Selesai">Selesai</option>
+                  <option value="Perlu Revisi">Perlu Revisi</option>
+                </select>
+              </div>
             </div>
 
-            <div className="mt-6 overflow-x-auto">
+            {/* TABLE */}
+            <div className="overflow-x-auto">
               <table className="w-full min-w-[850px] text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                   <tr>
-                    <th className="px-4 py-4">Nomor</th>
-                    <th className="px-4 py-4">Pemohon</th>
-                    <th className="px-4 py-4">Jenis Surat</th>
-                    <th className="px-4 py-4">Tanggal</th>
-                    <th className="px-4 py-4">Status</th>
-                    <th className="px-4 py-4">Aksi</th>
+                    <th className="px-5 py-4">Nomor</th>
+                    <th className="px-5 py-4">Pemohon</th>
+                    <th className="px-5 py-4">Jenis Surat</th>
+                    <th className="px-5 py-4">Tanggal</th>
+                    <th className="px-5 py-4">Status</th>
+                    <th className="px-5 py-4">Aksi</th>
                   </tr>
                 </thead>
+
                 <tbody className="divide-y divide-slate-100">
                   {hasilFilter.map((item) => (
-                    <tr key={item.nomor} className="hover:bg-slate-50">
-                      <td className="whitespace-nowrap px-4 py-4 font-semibold text-slate-700">
+                    <tr
+                      key={item.nomor}
+                      className="transition hover:bg-slate-50"
+                    >
+                      <td className="whitespace-nowrap px-5 py-4 font-semibold text-slate-700">
                         {item.nomor}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-4">
-                        <p className="font-semibold text-slate-800">{item.nama}</p>
-                        <p className="mt-1 text-xs text-slate-500">{item.nik}</p>
+
+                      <td className="px-5 py-4">
+                        <p className="font-semibold text-slate-800">
+                          {item.nama}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-500">
+                          {item.nik}
+                        </p>
                       </td>
-                      <td className="px-4 py-4 text-slate-600">{item.layanan}</td>
-                      <td className="whitespace-nowrap px-4 py-4 text-slate-600">
+
+                      <td className="max-w-[230px] px-5 py-4 text-slate-600">
+                        {item.layanan}
+                      </td>
+
+                      <td className="whitespace-nowrap px-5 py-4 text-slate-600">
                         {item.tanggal}
                       </td>
-                      <td className="px-4 py-4">
-                        <span className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold ${warnaStatus[item.status]}`}>
+
+                      <td className="px-5 py-4">
+                        <span
+                          className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold ${warnaStatus[item.status]}`}
+                        >
                           {item.status}
                         </span>
                       </td>
-                      <td className="px-4 py-4">
+
+                      <td className="px-5 py-4">
                         <button
                           type="button"
-                          onClick={() => setDetail(item)}
-                          className="font-semibold text-blue-700 hover:text-blue-900"
+                          onClick={() => bukaDetail(item)}
+                          className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700 transition hover:bg-blue-100"
                         >
-                          Detail
+                          Lihat Detail
                         </button>
                       </td>
                     </tr>
@@ -216,70 +379,238 @@ export default function PermohonanAdminPage() {
 
                   {hasilFilter.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
-                        Tidak ada permohonan yang sesuai dengan pencarian.
+                      <td
+                        colSpan={6}
+                        className="px-5 py-12 text-center"
+                      >
+                        <div className="text-3xl">📭</div>
+                        <p className="mt-3 font-semibold text-slate-700">
+                          Permohonan tidak ditemukan
+                        </p>
+                        <p className="mt-1 text-sm text-slate-500">
+                          Coba ubah kata kunci atau filter pencarian.
+                        </p>
                       </td>
                     </tr>
                   )}
                 </tbody>
               </table>
             </div>
+
+            <div className="border-t border-slate-100 px-5 py-4 text-xs text-slate-500">
+              Menampilkan {hasilFilter.length} dari {dataPermohonan.length} permohonan.
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-blue-100 bg-blue-50 p-4">
+            <p className="text-xs leading-6 text-blue-800 sm:text-sm">
+              <strong>Catatan:</strong> Data permohonan saat ini masih
+              menggunakan data simulasi frontend. Perubahan status hanya
+              tersimpan sementara selama halaman masih aktif dan akan
+              dihubungkan ke database pada tahap backend.
+            </p>
           </div>
         </div>
       </section>
 
+      {/* DETAIL MODAL */}
       {detail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-extrabold text-slate-900">
-                Detail Permohonan
-              </h3>
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4"
+          onClick={() => setDetail(null)}
+        >
+          <div
+            className="my-auto w-full max-w-xl rounded-2xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 p-5 sm:p-6">
+              <div>
+                <h3 className="text-lg font-extrabold text-slate-900">
+                  Detail Permohonan
+                </h3>
+                <p className="mt-1 text-xs text-slate-500">
+                  {detail.nomor}
+                </p>
+              </div>
+
               <button
                 type="button"
                 onClick={() => setDetail(null)}
-                className="text-2xl text-slate-400 hover:text-slate-700"
+                className="flex h-9 w-9 items-center justify-center rounded-xl text-2xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
               >
                 ×
               </button>
             </div>
 
-            <div className="mt-6 space-y-4">
-              <div>
-                <p className="text-xs text-slate-500">Nomor Permohonan</p>
-                <p className="mt-1 font-semibold text-slate-900">{detail.nomor}</p>
+            <div className="max-h-[70vh] space-y-5 overflow-y-auto p-5 sm:p-6">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                  <p className="text-xs text-slate-500">Nama Pemohon</p>
+                  <p className="mt-1 break-words text-sm font-bold text-slate-900">
+                    {detail.nama}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-xs text-slate-500">NIK</p>
+                  <p className="mt-1 break-all text-sm font-bold text-slate-900">
+                    {detail.nik}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-xs text-slate-500">Jenis Surat</p>
+                  <p className="mt-1 text-sm font-bold text-slate-900">
+                    {detail.layanan}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-xs text-slate-500">Tanggal Pengajuan</p>
+                  <p className="mt-1 text-sm font-bold text-slate-900">
+                    {detail.tanggal}
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="text-xs text-slate-500">Nama Pemohon</p>
-                <p className="mt-1 font-semibold text-slate-900">{detail.nama}</p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-500">NIK</p>
-                <p className="mt-1 font-semibold text-slate-900">{detail.nik}</p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-500">Jenis Surat</p>
-                <p className="mt-1 font-semibold text-slate-900">{detail.layanan}</p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-500">Tanggal Pengajuan</p>
-                <p className="mt-1 font-semibold text-slate-900">{detail.tanggal}</p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-500">Status</p>
-                <span className={`mt-2 inline-block rounded-full px-3 py-1.5 text-xs font-bold ${warnaStatus[detail.status]}`}>
+
+              <div className="border-t border-slate-100 pt-5">
+                <p className="text-xs font-semibold text-slate-500">
+                  Status Permohonan
+                </p>
+
+                <span
+                  className={`mt-2 inline-flex rounded-full px-3 py-1.5 text-xs font-bold ${warnaStatus[detail.status]}`}
+                >
                   {detail.status}
                 </span>
               </div>
+
+              {detail.catatan && (
+                <div className="rounded-xl border border-orange-100 bg-orange-50 p-4">
+                  <p className="text-xs font-bold text-orange-800">
+                    Catatan untuk Pemohon
+                  </p>
+                  <p className="mt-2 text-sm leading-6 text-orange-700">
+                    {detail.catatan}
+                  </p>
+                </div>
+              )}
+
+              {modeEdit && (
+                <div className="space-y-4 border-t border-slate-100 pt-5">
+                  <h4 className="font-bold text-slate-900">
+                    Perbarui Permohonan
+                  </h4>
+
+                  <div>
+                    <label
+                      htmlFor="status"
+                      className="mb-2 block text-sm font-semibold text-slate-700"
+                    >
+                      Ubah Status
+                    </label>
+
+                    <select
+                      id="status"
+                      value={statusBaru}
+                      onChange={(e) =>
+                        setStatusBaru(e.target.value as StatusPermohonan)
+                      }
+                      className="form-input w-full"
+                    >
+                      <option value="Menunggu">Menunggu</option>
+                      <option value="Diproses">Diproses</option>
+                      <option value="Selesai">Selesai</option>
+                      <option value="Perlu Revisi">Perlu Revisi</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="catatan"
+                      className="mb-2 block text-sm font-semibold text-slate-700"
+                    >
+                      Catatan untuk Pemohon
+                    </label>
+
+                    <textarea
+                      id="catatan"
+                      rows={3}
+                      value={catatanBaru}
+                      onChange={(e) => {
+                        setCatatanBaru(e.target.value);
+                        setPesan("");
+                      }}
+                      placeholder="Tuliskan catatan jika dokumen perlu diperbaiki..."
+                      className="form-input w-full resize-y"
+                    />
+                    <p className="mt-1 text-xs text-slate-400">
+                      Catatan wajib diisi jika status Perlu Revisi.
+                    </p>
+                  </div>
+
+                  {pesan && (
+                    <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                      {pesan}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {!modeEdit && pesan && (
+                <div className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700">
+                  ✓ {pesan}
+                </div>
+              )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setDetail(null)}
-              className="btn-primary mt-7 w-full"
-            >
-              Tutup Detail
-            </button>
+            <div className="flex flex-col-reverse gap-3 border-t border-slate-100 p-5 sm:flex-row sm:justify-end sm:p-6">
+              {modeEdit ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModeEdit(false);
+                      setStatusBaru(detail.status);
+                      setCatatanBaru(detail.catatan);
+                      setPesan("");
+                    }}
+                    className="w-full rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 sm:w-auto"
+                  >
+                    Batal
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={simpanPerubahan}
+                    className="btn-primary w-full sm:w-auto"
+                  >
+                    Simpan Status
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setDetail(null)}
+                    className="w-full rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 sm:w-auto"
+                  >
+                    Tutup
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModeEdit(true);
+                      setPesan("");
+                    }}
+                    className="btn-primary w-full sm:w-auto"
+                  >
+                    Perbarui Status
+                  </button>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}
