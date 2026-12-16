@@ -228,7 +228,7 @@ export default function RiwayatPage() {
 
               <Link
                 href="/layanan"
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-blue-700 shadow-sm transition hover:bg-blue-50"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-800 px-5 py-3 text-sm font-bold text-blue-700 shadow-sm transition hover:bg-blue-50"
               >
                 <span>+</span>
                 Buat Pengajuan
