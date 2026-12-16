@@ -1,5 +1,8 @@
 
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 
 const statistik = [
   {
@@ -64,25 +67,58 @@ const menuNavigasi = [
 ];
 
 export default function DashboardPage() {
+  const [sidebarTerbuka, setSidebarTerbuka] = useState(false);
+
+  const tutupSidebar = () => setSidebarTerbuka(false);
+
   return (
     <main className="min-h-screen overflow-x-hidden bg-slate-50">
-      {/* SIDEBAR DESKTOP */}
-      <aside className="fixed left-0 top-0 z-40 hidden h-screen w-64 flex-col border-r border-slate-100 bg-white lg:flex">
-        <Link
-          href="/"
-          className="flex h-[76px] shrink-0 items-center gap-3 border-b border-slate-100 px-6"
-        >
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-xl text-white">
-            🏛️
-          </div>
-          <div className="min-w-0">
-            <h1 className="font-extrabold text-slate-900">E-SURAT DESA</h1>
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-              Masyarakat
-            </p>
-          </div>
-        </Link>
+      {/* OVERLAY SIDEBAR MOBILE */}
+      {sidebarTerbuka && (
+        <button
+          type="button"
+          aria-label="Tutup menu"
+          onClick={tutupSidebar}
+          className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] lg:hidden"
+        />
+      )}
 
+      {/* SIDEBAR */}
+      <aside
+        className={`fixed left-0 top-0 z-50 flex h-screen w-64 flex-col border-r border-slate-100 bg-white shadow-xl transition-transform duration-300 ease-in-out lg:translate-x-0 lg:shadow-none ${
+          sidebarTerbuka ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        {/* LOGO */}
+        <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-slate-100 px-6">
+          <Link
+            href="/"
+            onClick={tutupSidebar}
+            className="flex min-w-0 items-center gap-3"
+          >
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-xl text-white">
+              🏛️
+            </div>
+            <div className="min-w-0">
+              <h1 className="font-extrabold text-slate-900">E-SURAT DESA</h1>
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                Masyarakat
+              </p>
+            </div>
+          </Link>
+
+          {/* TOMBOL TUTUP MOBILE */}
+          <button
+            type="button"
+            onClick={tutupSidebar}
+            aria-label="Tutup sidebar"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xl text-slate-500 transition hover:bg-slate-100 lg:hidden"
+          >
+            ×
+          </button>
+        </div>
+
+        {/* MENU SIDEBAR */}
         <div className="flex-1 overflow-y-auto px-4 py-7">
           <p className="mb-4 px-3 text-[10px] font-extrabold uppercase tracking-[2px] text-slate-400">
             Menu Utama
@@ -93,6 +129,7 @@ export default function DashboardPage() {
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={tutupSidebar}
                 className={`flex min-w-0 items-center gap-3 rounded-xl px-4 py-3 transition ${
                   item.href === "/dashboard"
                     ? "bg-blue-50 font-bold text-blue-700"
@@ -111,6 +148,7 @@ export default function DashboardPage() {
 
           <Link
             href="/"
+            onClick={tutupSidebar}
             className="flex items-center gap-3 rounded-xl px-4 py-3 font-semibold text-red-500 transition hover:bg-red-50"
           >
             <span>↪</span>
@@ -118,6 +156,7 @@ export default function DashboardPage() {
           </Link>
         </div>
 
+        {/* PROFIL SIDEBAR */}
         <div className="shrink-0 border-t border-slate-100 p-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 font-extrabold text-blue-700">
@@ -136,15 +175,28 @@ export default function DashboardPage() {
       {/* KONTEN UTAMA */}
       <div className="min-h-screen min-w-0 lg:ml-64">
         {/* HEADER */}
-        <header className="border-b border-slate-100 bg-white">
+        <header className="sticky top-0 z-30 border-b border-slate-100 bg-white">
           <div className="flex min-h-[76px] items-center justify-between gap-3 px-4 py-4 sm:px-6 md:px-10">
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-400">
-                Portal Masyarakat / Dashboard
-              </p>
-              <h2 className="mt-1 text-lg font-extrabold text-slate-900 sm:text-xl">
-                Dashboard
-              </h2>
+            <div className="flex min-w-0 items-center gap-3">
+              {/* TOMBOL HAMBURGER */}
+              <button
+                type="button"
+                onClick={() => setSidebarTerbuka(true)}
+                aria-label="Buka menu navigasi"
+                aria-expanded={sidebarTerbuka}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-xl text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 lg:hidden"
+              >
+                ☰
+              </button>
+
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-slate-400">
+                  Portal Masyarakat / Dashboard
+                </p>
+                <h2 className="mt-1 text-lg font-extrabold text-slate-900 sm:text-xl">
+                  Dashboard
+                </h2>
+              </div>
             </div>
 
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
@@ -170,30 +222,6 @@ export default function DashboardPage() {
               </div>
             </div>
           </div>
-
-          {/* NAVIGASI MOBILE */}
-          <nav className="flex gap-2 overflow-x-auto border-t border-slate-100 px-4 py-3 lg:hidden sm:px-6">
-            {menuNavigasi.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm ${
-                  item.href === "/dashboard"
-                    ? "bg-blue-50 text-blue-700"
-                    : "text-slate-500 hover:bg-slate-50 hover:text-blue-600"
-                }`}
-              >
-                <span>{item.icon}</span>
-                {item.label}
-              </Link>
-            ))}
-            <Link
-              href="/"
-              className="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-red-500 transition hover:bg-red-50 sm:text-sm"
-            >
-              ↪ Keluar
-            </Link>
-          </nav>
         </header>
 
         {/* ISI DASHBOARD */}
@@ -217,7 +245,7 @@ export default function DashboardPage() {
 
               <Link
                 href="/layanan"
-                className="mt-6 inline-flex max-w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-center text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-blue-500"
+                className="mt-6 inline-flex max-w-full items-center justify-center rounded-xl bg-white px-5 py-3 text-center text-sm font-bold text-blue-700 shadow-lg transition hover:-translate-y-0.5 hover:bg-blue-50"
               >
                 + Buat Pengajuan Baru
               </Link>
@@ -263,7 +291,7 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          {/* RIWAYAT PENGAJUAN */}
+          {/* PENGAJUAN TERBARU */}
           <section className="mt-8 min-w-0 overflow-hidden rounded-2xl border border-slate-100 bg-white sm:mt-10">
             <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:p-6">
               <div className="min-w-0">
