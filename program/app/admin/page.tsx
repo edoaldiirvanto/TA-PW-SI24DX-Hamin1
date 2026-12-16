@@ -1,0 +1,255 @@
+
+import Link from "next/link";
+
+const statistik = [
+  {
+    label: "Total Permohonan",
+    angka: "128",
+    keterangan: "Seluruh pengajuan",
+    icon: "📁",
+    warna: "bg-blue-50 text-blue-700",
+  },
+  {
+    label: "Menunggu Verifikasi",
+    angka: "24",
+    keterangan: "Perlu diperiksa",
+    icon: "⏳",
+    warna: "bg-orange-50 text-orange-700",
+  },
+  {
+    label: "Sedang Diproses",
+    angka: "18",
+    keterangan: "Dalam pengerjaan",
+    icon: "⚙️",
+    warna: "bg-purple-50 text-purple-700",
+  },
+  {
+    label: "Selesai",
+    angka: "86",
+    keterangan: "Berhasil diterbitkan",
+    icon: "✅",
+    warna: "bg-green-50 text-green-700",
+  },
+];
+
+const permohonan = [
+  {
+    nomor: "SR-2026-021",
+    nama: "Andi Saputra",
+    layanan: "Surat Keterangan Domisili",
+    tanggal: "16 Desember 2026",
+    status: "Menunggu",
+    warna: "bg-orange-100 text-orange-700",
+  },
+  {
+    nomor: "SR-2026-020",
+    nama: "Siti Rahmawati",
+    layanan: "Surat Keterangan Usaha",
+    tanggal: "16 Desember 2026",
+    status: "Diproses",
+    warna: "bg-blue-100 text-blue-700",
+  },
+  {
+    nomor: "SR-2026-019",
+    nama: "Dimas Pratama",
+    layanan: "Surat Keterangan Pindah",
+    tanggal: "15 Desember 2026",
+    status: "Selesai",
+    warna: "bg-green-100 text-green-700",
+  },
+  {
+    nomor: "SR-2026-018",
+    nama: "Rina Amelia",
+    layanan: "Surat Keterangan Tidak Mampu",
+    tanggal: "15 Desember 2026",
+    status: "Perlu Revisi",
+    warna: "bg-red-100 text-red-700",
+  },
+];
+
+export default function AdminPage() {
+  return (
+    <main className="min-h-screen bg-slate-100 md:flex">
+      <aside className="w-full bg-slate-950 text-white md:min-h-screen md:w-64 md:shrink-0">
+        <div className="border-b border-slate-800 p-6">
+          <h1 className="text-xl font-extrabold">E-SURAT DESA</h1>
+          <p className="mt-1 text-xs text-slate-400">Panel Administrasi Desa</p>
+        </div>
+
+        <nav className="space-y-2 p-4">
+          <Link
+            href="/admin"
+            className="block rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold"
+          >
+            📊 Dashboard
+          </Link>
+          <Link
+            href="/admin/permohonan"
+            className="block rounded-xl px-4 py-3 text-sm text-slate-300 transition hover:bg-slate-800"
+          >
+            📋 Data Permohonan
+          </Link>
+          <Link
+            href="/admin/masyarakat"
+            className="block rounded-xl px-4 py-3 text-sm text-slate-300 transition hover:bg-slate-800"
+          >
+            👥 Data Masyarakat
+          </Link>
+          <Link
+            href="/admin/layanan"
+            className="block rounded-xl px-4 py-3 text-sm text-slate-300 transition hover:bg-slate-800"
+          >
+            📄 Kelola Layanan
+          </Link>
+          <Link
+            href="/admin/laporan"
+            className="block rounded-xl px-4 py-3 text-sm text-slate-300 transition hover:bg-slate-800"
+          >
+            📈 Laporan
+          </Link>
+        </nav>
+
+        <div className="border-t border-slate-800 p-4 md:mt-8">
+          <Link
+            href="/"
+            className="block rounded-xl px-4 py-3 text-sm text-slate-300 transition hover:bg-slate-800"
+          >
+            ← Kembali ke Website
+          </Link>
+          <Link
+            href="/login"
+            className="mt-2 block rounded-xl px-4 py-3 text-sm text-red-300 transition hover:bg-slate-800"
+          >
+            ↪ Keluar
+          </Link>
+        </div>
+      </aside>
+
+      <section className="min-w-0 flex-1">
+        <header className="flex flex-col justify-between gap-3 border-b border-slate-200 bg-white px-6 py-5 sm:flex-row sm:items-center md:px-8">
+          <div>
+            <h2 className="text-xl font-extrabold text-slate-900">
+              Dashboard Admin
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Ringkasan pelayanan administrasi desa.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-800">
+              A
+            </div>
+            <div>
+              <p className="text-sm font-bold text-slate-800">Admin Desa</p>
+              <p className="text-xs text-slate-500">Administrator</p>
+            </div>
+          </div>
+        </header>
+
+        <div className="space-y-8 p-6 md:p-8">
+          <div>
+            <h3 className="text-2xl font-extrabold text-slate-900">
+              Selamat Datang, Admin!
+            </h3>
+            <p className="mt-2 text-sm text-slate-600">
+              Berikut ringkasan aktivitas pelayanan surat masyarakat.
+            </p>
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            {statistik.map((item) => (
+              <div
+                key={item.label}
+                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              >
+                <div className="flex items-center justify-between">
+                  <span className={`flex h-12 w-12 items-center justify-center rounded-xl text-2xl ${item.warna}`}>
+                    {item.icon}
+                  </span>
+                  <span className="text-3xl font-extrabold text-slate-900">
+                    {item.angka}
+                  </span>
+                </div>
+                <h4 className="mt-5 font-bold text-slate-800">
+                  {item.label}
+                </h4>
+                <p className="mt-1 text-sm text-slate-500">
+                  {item.keterangan}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-6 sm:flex-row sm:items-center">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">
+                  Permohonan Terbaru
+                </h3>
+                <p className="mt-1 text-sm text-slate-500">
+                  Daftar contoh permohonan dari masyarakat.
+                </p>
+              </div>
+              <Link
+                href="/admin/permohonan"
+                className="text-sm font-bold text-blue-700 hover:text-blue-900"
+              >
+                Lihat Semua →
+              </Link>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[750px] text-left text-sm">
+                <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                  <tr>
+                    <th className="px-6 py-4">Nomor</th>
+                    <th className="px-6 py-4">Pemohon</th>
+                    <th className="px-6 py-4">Jenis Surat</th>
+                    <th className="px-6 py-4">Tanggal</th>
+                    <th className="px-6 py-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {permohonan.map((item) => (
+                    <tr key={item.nomor} className="hover:bg-slate-50">
+                      <td className="whitespace-nowrap px-6 py-4 font-semibold text-slate-700">
+                        {item.nomor}
+                      </td>
+                      <td className="whitespace-nowrap px-6 py-4 font-medium text-slate-800">
+                        {item.nama}
+                      </td>
+                      <td className="px-6 py-4 text-slate-600">
+                        {item.layanan}
+                      </td>
+                      <td className="whitespace-nowrap px-6 py-4 text-slate-600">
+                        {item.tanggal}
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold ${item.warna}`}>
+                          {item.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-blue-100 bg-blue-50 p-6">
+            <h3 className="font-bold text-blue-900">
+              Informasi Sistem
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-blue-800">
+              Dashboard ini masih menggunakan data simulasi untuk tahap
+              pengembangan frontend. Selanjutnya data permohonan, statistik,
+              dan status pelayanan akan dihubungkan dengan database melalui
+              API backend.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
