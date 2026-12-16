@@ -52,136 +52,297 @@ const dataMasyarakat = [
   },
 ];
 
+const menuAdmin = [
+  { href: "/admin", label: "Dashboard", icon: "📊" },
+  { href: "/admin/permohonan", label: "Data Permohonan", icon: "📋" },
+  { href: "/admin/masyarakat", label: "Data Masyarakat", icon: "👥" },
+  { href: "/admin/layanan", label: "Kelola Layanan", icon: "📄" },
+  { href: "/admin/laporan", label: "Laporan", icon: "📈" },
+];
+
 export default function MasyarakatAdminPage() {
   const [pencarian, setPencarian] = useState("");
-  const [detail, setDetail] = useState<(typeof dataMasyarakat)[number] | null>(
-    null
-  );
+  const [detail, setDetail] = useState<
+    (typeof dataMasyarakat)[number] | null
+  >(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const hasilFilter = useMemo(() => {
+    const kataKunci = pencarian.toLowerCase().trim();
+
     return dataMasyarakat.filter(
       (item) =>
-        item.nama.toLowerCase().includes(pencarian.toLowerCase()) ||
-        item.nik.includes(pencarian) ||
-        item.email.toLowerCase().includes(pencarian.toLowerCase())
+        item.nama.toLowerCase().includes(kataKunci) ||
+        item.nik.includes(kataKunci) ||
+        item.email.toLowerCase().includes(kataKunci) ||
+        item.alamat.toLowerCase().includes(kataKunci)
     );
   }, [pencarian]);
 
+  const totalPengajuan = dataMasyarakat.reduce(
+    (total, item) => total + item.pengajuan,
+    0
+  );
+
   return (
-    <main className="min-h-screen bg-slate-100 md:flex">
-      <aside className="w-full bg-slate-950 text-white md:min-h-screen md:w-64 md:shrink-0">
-        <div className="border-b border-slate-800 p-6">
-          <h1 className="text-xl font-extrabold">E-SURAT DESA</h1>
-          <p className="mt-1 text-xs text-slate-400">Panel Administrasi Desa</p>
+    <main className="min-h-screen bg-slate-50">
+      {/* SIDEBAR MOBILE OVERLAY */}
+      {sidebarOpen && (
+        <button
+          type="button"
+          aria-label="Tutup menu"
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-40 bg-slate-950/50 md:hidden"
+        />
+      )}
+
+      {/* SIDEBAR */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-slate-950 text-white transition-transform duration-300 md:w-64 md:translate-x-0 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="flex items-center justify-between border-b border-slate-800 px-6 py-6">
+          <div>
+            <h1 className="text-xl font-extrabold tracking-tight">
+              E-SURAT DESA
+            </h1>
+            <p className="mt-1 text-xs text-slate-400">
+              Panel Administrasi Desa
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(false)}
+            className="rounded-lg px-2 py-1 text-2xl text-slate-400 hover:bg-slate-800 hover:text-white md:hidden"
+            aria-label="Tutup sidebar"
+          >
+            ×
+          </button>
         </div>
 
-        <nav className="space-y-2 p-4">
-          <Link href="/admin" className="block rounded-xl px-4 py-3 text-sm text-slate-300 hover:bg-slate-800">
-            📊 Dashboard
-          </Link>
-          <Link href="/admin/permohonan" className="block rounded-xl px-4 py-3 text-sm text-slate-300 hover:bg-slate-800">
-            📋 Data Permohonan
-          </Link>
-          <Link href="/admin/masyarakat" className="block rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold">
-            👥 Data Masyarakat
-          </Link>
-          <Link href="/admin/layanan" className="block rounded-xl px-4 py-3 text-sm text-slate-300 hover:bg-slate-800">
-            📄 Kelola Layanan
-          </Link>
-          <Link href="/admin/laporan" className="block rounded-xl px-4 py-3 text-sm text-slate-300 hover:bg-slate-800">
-            📈 Laporan
-          </Link>
+        <nav className="flex-1 space-y-2 overflow-y-auto p-4">
+          <p className="mb-3 px-4 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
+            Menu Utama
+          </p>
+
+          {menuAdmin.map((menu) => (
+            <Link
+              key={menu.href}
+              href={menu.href}
+              onClick={() => setSidebarOpen(false)}
+              className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition ${
+                menu.href === "/admin/masyarakat"
+                  ? "bg-blue-600 font-semibold text-white shadow-lg shadow-blue-950/30"
+                  : "text-slate-300 hover:bg-slate-800 hover:text-white"
+              }`}
+            >
+              <span>{menu.icon}</span>
+              {menu.label}
+            </Link>
+          ))}
         </nav>
 
         <div className="border-t border-slate-800 p-4">
-          <Link href="/admin" className="block rounded-xl px-4 py-3 text-sm text-slate-300 hover:bg-slate-800">
-            ← Dashboard
+          <Link
+            href="/"
+            className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-300 transition hover:bg-slate-800 hover:text-white"
+          >
+            <span>←</span>
+            Kembali ke Beranda
           </Link>
         </div>
       </aside>
 
-      <section className="min-w-0 flex-1">
-        <header className="border-b border-slate-200 bg-white px-6 py-5 md:px-8">
-          <h2 className="text-xl font-extrabold text-slate-900">
-            Data Masyarakat
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Informasi warga yang telah terdaftar dalam sistem.
-          </p>
+      {/* KONTEN UTAMA */}
+      <section className="min-h-screen min-w-0 md:pl-64">
+        {/* HEADER */}
+        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-4 backdrop-blur sm:px-6 md:px-8">
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-xl text-slate-700 transition hover:bg-slate-100 md:hidden"
+              aria-label="Buka menu"
+            >
+              ☰
+            </button>
+
+            <div className="min-w-0">
+              <h2 className="text-lg font-extrabold text-slate-900 sm:text-xl">
+                Data Masyarakat
+              </h2>
+              <p className="mt-1 text-xs text-slate-500 sm:text-sm">
+                Kelola dan lihat informasi masyarakat yang terdaftar.
+              </p>
+            </div>
+          </div>
         </header>
 
-        <div className="space-y-6 p-6 md:p-8">
+        <div className="space-y-6 p-4 sm:p-6 md:p-8">
+          {/* JUDUL HALAMAN */}
           <div>
-            <h3 className="text-2xl font-extrabold text-slate-900">
+            <p className="text-sm font-semibold text-blue-600">
+              Administrasi / Data Masyarakat
+            </p>
+            <h3 className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">
               Daftar Masyarakat
             </h3>
-            <p className="mt-2 text-sm text-slate-600">
-              Cari warga berdasarkan nama, NIK, atau alamat email.
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+              Informasi warga yang telah terdaftar dalam sistem E-SURAT DESA.
+              Admin dapat melihat informasi dan riwayat pengajuan setiap warga.
             </p>
           </div>
 
+          {/* STATISTIK */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-sm text-slate-500">Total Masyarakat</p>
-              <p className="mt-2 text-3xl font-extrabold text-slate-900">
-                {dataMasyarakat.length}
-              </p>
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-medium text-slate-500">
+                    Total Masyarakat
+                  </p>
+                  <p className="mt-2 text-3xl font-extrabold text-slate-900">
+                    {dataMasyarakat.length}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-400">
+                    Warga terdaftar
+                  </p>
+                </div>
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-2xl">
+                  👥
+                </div>
+              </div>
             </div>
+
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-sm text-slate-500">Total Pengajuan</p>
-              <p className="mt-2 text-3xl font-extrabold text-blue-700">
-                {dataMasyarakat.reduce((total, item) => total + item.pengajuan, 0)}
-              </p>
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-medium text-slate-500">
+                    Total Pengajuan
+                  </p>
+                  <p className="mt-2 text-3xl font-extrabold text-blue-700">
+                    {totalPengajuan}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-400">
+                    Seluruh pengajuan warga
+                  </p>
+                </div>
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-2xl">
+                  📄
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <input
-              type="text"
-              value={pencarian}
-              onChange={(e) => setPencarian(e.target.value)}
-              placeholder="Cari nama, NIK, atau email..."
-              className="form-input w-full"
-            />
+          {/* TABEL MASYARAKAT */}
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="border-b border-slate-100 p-5 sm:p-6">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                  <h4 className="text-lg font-bold text-slate-900">
+                    Data Warga Terdaftar
+                  </h4>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Menampilkan informasi akun masyarakat.
+                  </p>
+                </div>
 
-            <div className="mt-6 overflow-x-auto">
+                <div className="relative w-full lg:max-w-sm">
+                  <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                    🔍
+                  </span>
+                  <input
+                    type="text"
+                    value={pencarian}
+                    onChange={(e) => setPencarian(e.target.value)}
+                    placeholder="Cari nama, NIK, email, alamat..."
+                    className="form-input w-full pl-11"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                <span>
+                  Menampilkan{" "}
+                  <strong className="text-slate-800">
+                    {hasilFilter.length}
+                  </strong>{" "}
+                  dari {dataMasyarakat.length} masyarakat
+                </span>
+
+                {pencarian && (
+                  <button
+                    type="button"
+                    onClick={() => setPencarian("")}
+                    className="font-semibold text-blue-600 hover:text-blue-800"
+                  >
+                    Hapus pencarian
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
               <table className="w-full min-w-[850px] text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                   <tr>
-                    <th className="px-4 py-4">Nama Masyarakat</th>
-                    <th className="px-4 py-4">NIK</th>
-                    <th className="px-4 py-4">Email</th>
-                    <th className="px-4 py-4">Nomor Telepon</th>
-                    <th className="px-4 py-4">Pengajuan</th>
-                    <th className="px-4 py-4">Aksi</th>
+                    <th className="px-5 py-4 font-semibold">
+                      Nama Masyarakat
+                    </th>
+                    <th className="px-5 py-4 font-semibold">NIK</th>
+                    <th className="px-5 py-4 font-semibold">Email</th>
+                    <th className="px-5 py-4 font-semibold">Nomor Telepon</th>
+                    <th className="px-5 py-4 font-semibold">Pengajuan</th>
+                    <th className="px-5 py-4 text-center font-semibold">
+                      Aksi
+                    </th>
                   </tr>
                 </thead>
 
                 <tbody className="divide-y divide-slate-100">
                   {hasilFilter.map((item) => (
-                    <tr key={item.nik} className="hover:bg-slate-50">
-                      <td className="whitespace-nowrap px-4 py-4 font-semibold text-slate-800">
-                        {item.nama}
+                    <tr
+                      key={item.nik}
+                      className="transition hover:bg-slate-50"
+                    >
+                      <td className="whitespace-nowrap px-5 py-4">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
+                            {item.nama.charAt(0)}
+                          </div>
+                          <span className="font-semibold text-slate-800">
+                            {item.nama}
+                          </span>
+                        </div>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-4 text-slate-600">
+
+                      <td className="whitespace-nowrap px-5 py-4 text-slate-600">
                         {item.nik}
                       </td>
-                      <td className="px-4 py-4 text-slate-600">{item.email}</td>
-                      <td className="whitespace-nowrap px-4 py-4 text-slate-600">
+
+                      <td className="px-5 py-4 text-slate-600">
+                        {item.email}
+                      </td>
+
+                      <td className="whitespace-nowrap px-5 py-4 text-slate-600">
                         {item.telepon}
                       </td>
-                      <td className="px-4 py-4">
-                        <span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700">
+
+                      <td className="px-5 py-4">
+                        <span className="inline-flex whitespace-nowrap rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700">
                           {item.pengajuan} Pengajuan
                         </span>
                       </td>
-                      <td className="px-4 py-4">
+
+                      <td className="px-5 py-4 text-center">
                         <button
                           type="button"
                           onClick={() => setDetail(item)}
-                          className="font-semibold text-blue-700 hover:text-blue-900"
+                          className="rounded-lg px-3 py-2 font-semibold text-blue-700 transition hover:bg-blue-50"
                         >
-                          Detail
+                          Detail →
                         </button>
                       </td>
                     </tr>
@@ -189,8 +350,24 @@ export default function MasyarakatAdminPage() {
 
                   {hasilFilter.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
-                        Data masyarakat tidak ditemukan.
+                      <td
+                        colSpan={6}
+                        className="px-5 py-14 text-center"
+                      >
+                        <div className="text-4xl">🔍</div>
+                        <p className="mt-3 font-semibold text-slate-700">
+                          Data masyarakat tidak ditemukan
+                        </p>
+                        <p className="mt-1 text-sm text-slate-400">
+                          Coba gunakan kata kunci pencarian lainnya.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setPencarian("")}
+                          className="mt-4 text-sm font-semibold text-blue-600 hover:text-blue-800"
+                        >
+                          Reset pencarian
+                        </button>
                       </td>
                     </tr>
                   )}
@@ -199,70 +376,104 @@ export default function MasyarakatAdminPage() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-blue-100 bg-blue-50 p-5">
-            <p className="text-sm leading-6 text-blue-800">
-              <strong>Informasi:</strong> Data masyarakat pada halaman ini
-              merupakan data simulasi. Nantinya daftar warga akan diambil
-              langsung dari akun yang melakukan registrasi.
-            </p>
+          {/* INFORMASI */}
+          <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5">
+            <div className="flex items-start gap-3">
+              <span className="text-xl">ℹ️</span>
+              <div>
+                <p className="font-bold text-blue-900">
+                  Informasi Data Masyarakat
+                </p>
+                <p className="mt-1 text-sm leading-6 text-blue-800">
+                  Data masyarakat pada halaman ini masih menggunakan data
+                  simulasi. Setelah backend dan database terintegrasi, daftar
+                  warga akan ditampilkan berdasarkan akun yang melakukan
+                  registrasi pada sistem.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
+      {/* MODAL DETAIL MASYARAKAT */}
       {detail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-extrabold text-slate-900">
-                Detail Masyarakat
-              </h3>
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm"
+          onClick={() => setDetail(null)}
+        >
+          <div
+            className="my-auto w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+              <div>
+                <h3 className="text-lg font-extrabold text-slate-900">
+                  Detail Masyarakat
+                </h3>
+                <p className="mt-1 text-xs text-slate-500">
+                  Informasi lengkap akun warga
+                </p>
+              </div>
+
               <button
                 type="button"
                 onClick={() => setDetail(null)}
-                className="text-2xl text-slate-400 hover:text-slate-700"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-500 transition hover:bg-slate-200 hover:text-slate-900"
+                aria-label="Tutup detail"
               >
                 ×
               </button>
             </div>
 
-            <div className="mt-6 space-y-4">
-              <div>
-                <p className="text-xs text-slate-500">Nama Lengkap</p>
-                <p className="mt-1 font-semibold text-slate-900">{detail.nama}</p>
+            <div className="max-h-[65vh] space-y-5 overflow-y-auto p-6">
+              <div className="flex items-center gap-4 rounded-xl bg-blue-50 p-4">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-xl font-extrabold text-blue-700">
+                  {detail.nama.charAt(0)}
+                </div>
+                <div className="min-w-0">
+                  <p className="font-bold text-slate-900">
+                    {detail.nama}
+                  </p>
+                  <p className="break-all text-sm text-slate-500">
+                    {detail.email}
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="text-xs text-slate-500">NIK</p>
-                <p className="mt-1 font-semibold text-slate-900">{detail.nik}</p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-500">Email</p>
-                <p className="mt-1 font-semibold text-slate-900">{detail.email}</p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-500">Nomor Telepon</p>
-                <p className="mt-1 font-semibold text-slate-900">{detail.telepon}</p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-500">Alamat</p>
-                <p className="mt-1 font-semibold text-slate-900">{detail.alamat}</p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-500">Tanggal Registrasi</p>
-                <p className="mt-1 font-semibold text-slate-900">{detail.tanggal}</p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-500">Jumlah Pengajuan</p>
-                <p className="mt-1 font-semibold text-slate-900">{detail.pengajuan} Pengajuan</p>
-              </div>
+
+              {[
+                { label: "NIK", value: detail.nik },
+                { label: "Nomor Telepon", value: detail.telepon },
+                { label: "Alamat", value: detail.alamat },
+                { label: "Tanggal Registrasi", value: detail.tanggal },
+                {
+                  label: "Jumlah Pengajuan",
+                  value: `${detail.pengajuan} Pengajuan`,
+                },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="border-b border-slate-100 pb-4 last:border-0"
+                >
+                  <p className="text-xs font-medium text-slate-400">
+                    {item.label}
+                  </p>
+                  <p className="mt-1 break-words text-sm font-semibold text-slate-800">
+                    {item.value}
+                  </p>
+                </div>
+              ))}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setDetail(null)}
-              className="btn-primary mt-7 w-full"
-            >
-              Tutup Detail
-            </button>
+            <div className="border-t border-slate-100 p-5">
+              <button
+                type="button"
+                onClick={() => setDetail(null)}
+                className="btn-primary w-full"
+              >
+                Tutup Detail
+              </button>
+            </div>
           </div>
         </div>
       )}
