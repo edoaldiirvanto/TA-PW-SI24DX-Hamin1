@@ -56,16 +56,26 @@ const pengajuan = [
   },
 ];
 
+const menuNavigasi = [
+  { href: "/dashboard", icon: "▦", label: "Dashboard" },
+  { href: "/layanan", icon: "📋", label: "Ajukan Surat" },
+  { href: "/riwayat", icon: "🕘", label: "Riwayat Pengajuan" },
+  { href: "/profil", icon: "👤", label: "Profil Saya" },
+];
+
 export default function DashboardPage() {
   return (
-    <main className="min-h-screen bg-slate-50">
-      {/* SIDEBAR */}
-      <aside className="fixed left-0 top-0 z-40 hidden h-screen w-64 border-r border-slate-100 bg-white lg:flex lg:flex-col">
-        <Link href="/" className="flex h-[76px] items-center gap-3 border-b border-slate-100 px-6">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-xl text-white">
+    <main className="min-h-screen overflow-x-hidden bg-slate-50">
+      {/* SIDEBAR DESKTOP */}
+      <aside className="fixed left-0 top-0 z-40 hidden h-screen w-64 flex-col border-r border-slate-100 bg-white lg:flex">
+        <Link
+          href="/"
+          className="flex h-[76px] shrink-0 items-center gap-3 border-b border-slate-100 px-6"
+        >
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-xl text-white">
             🏛️
           </div>
-          <div>
+          <div className="min-w-0">
             <h1 className="font-extrabold text-slate-900">E-SURAT DESA</h1>
             <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
               Masyarakat
@@ -73,39 +83,26 @@ export default function DashboardPage() {
           </div>
         </Link>
 
-        <div className="flex-1 px-4 py-7">
+        <div className="flex-1 overflow-y-auto px-4 py-7">
           <p className="mb-4 px-3 text-[10px] font-extrabold uppercase tracking-[2px] text-slate-400">
             Menu Utama
           </p>
 
           <nav className="space-y-2">
-            <Link
-              href="/dashboard"
-              className="flex items-center gap-3 rounded-xl bg-blue-50 px-4 py-3 font-bold text-blue-700"
-            >
-              <span>▦</span> Dashboard
-            </Link>
-
-            <Link
-              href="/layanan"
-              className="flex items-center gap-3 rounded-xl px-4 py-3 font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-blue-600"
-            >
-              <span>📋</span> Ajukan Surat
-            </Link>
-
-            <Link
-              href="/riwayat"
-              className="flex items-center gap-3 rounded-xl px-4 py-3 font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-blue-600"
-            >
-              <span>🕘</span> Riwayat Pengajuan
-            </Link>
-
-            <Link
-              href="/profil"
-              className="flex items-center gap-3 rounded-xl px-4 py-3 font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-blue-600"
-            >
-              <span>👤</span> Profil Saya
-            </Link>
+            {menuNavigasi.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex min-w-0 items-center gap-3 rounded-xl px-4 py-3 transition ${
+                  item.href === "/dashboard"
+                    ? "bg-blue-50 font-bold text-blue-700"
+                    : "font-semibold text-slate-600 hover:bg-slate-50 hover:text-blue-600"
+                }`}
+              >
+                <span className="shrink-0">{item.icon}</span>
+                <span className="truncate">{item.label}</span>
+              </Link>
+            ))}
           </nav>
 
           <p className="mb-4 mt-10 px-3 text-[10px] font-extrabold uppercase tracking-[2px] text-slate-400">
@@ -116,17 +113,20 @@ export default function DashboardPage() {
             href="/"
             className="flex items-center gap-3 rounded-xl px-4 py-3 font-semibold text-red-500 transition hover:bg-red-50"
           >
-            <span>↪</span> Keluar
+            <span>↪</span>
+            Keluar
           </Link>
         </div>
 
-        <div className="border-t border-slate-100 p-5">
+        <div className="shrink-0 border-t border-slate-100 p-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 font-extrabold text-blue-700">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 font-extrabold text-blue-700">
               JD
             </div>
-            <div>
-              <p className="text-sm font-bold text-slate-800">John Doe</p>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-slate-800">
+                John Doe
+              </p>
               <p className="text-xs text-slate-400">Masyarakat</p>
             </div>
           </div>
@@ -134,62 +134,90 @@ export default function DashboardPage() {
       </aside>
 
       {/* KONTEN UTAMA */}
-      <div className="min-h-screen lg:ml-64">
+      <div className="min-h-screen min-w-0 lg:ml-64">
         {/* HEADER */}
-        <header className="flex h-[76px] items-center justify-between border-b border-slate-100 bg-white px-6 md:px-10">
-          <div>
-            <p className="text-xs font-medium text-slate-400">
-              Portal Masyarakat / Dashboard
-            </p>
-            <h2 className="mt-1 font-extrabold text-slate-900">
-              Dashboard
-            </h2>
-          </div>
+        <header className="border-b border-slate-100 bg-white">
+          <div className="flex min-h-[76px] items-center justify-between gap-3 px-4 py-4 sm:px-6 md:px-10">
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-slate-400">
+                Portal Masyarakat / Dashboard
+              </p>
+              <h2 className="mt-1 text-lg font-extrabold text-slate-900 sm:text-xl">
+                Dashboard
+              </h2>
+            </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-lg text-slate-600"
-              aria-label="Notifikasi"
-            >
-              ♧
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500" />
-            </button>
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <button
+                type="button"
+                className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-lg text-slate-600 transition hover:bg-slate-50"
+                aria-label="Notifikasi"
+              >
+                ♧
+                <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500" />
+              </button>
 
-            <div className="flex items-center gap-3 border-l border-slate-200 pl-4">
-              <div className="hidden text-right sm:block">
-                <p className="text-sm font-bold text-slate-800">John Doe</p>
-                <p className="text-xs text-slate-400">Masyarakat</p>
-              </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 font-extrabold text-blue-700">
-                JD
+              <div className="flex items-center gap-2 border-l border-slate-200 pl-3 sm:gap-3 sm:pl-4">
+                <div className="hidden text-right sm:block">
+                  <p className="text-sm font-bold text-slate-800">
+                    John Doe
+                  </p>
+                  <p className="text-xs text-slate-400">Masyarakat</p>
+                </div>
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 font-extrabold text-blue-700">
+                  JD
+                </div>
               </div>
             </div>
           </div>
+
+          {/* NAVIGASI MOBILE */}
+          <nav className="flex gap-2 overflow-x-auto border-t border-slate-100 px-4 py-3 lg:hidden sm:px-6">
+            {menuNavigasi.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm ${
+                  item.href === "/dashboard"
+                    ? "bg-blue-50 text-blue-700"
+                    : "text-slate-500 hover:bg-slate-50 hover:text-blue-600"
+                }`}
+              >
+                <span>{item.icon}</span>
+                {item.label}
+              </Link>
+            ))}
+            <Link
+              href="/"
+              className="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-red-500 transition hover:bg-red-50 sm:text-sm"
+            >
+              ↪ Keluar
+            </Link>
+          </nav>
         </header>
 
         {/* ISI DASHBOARD */}
-        <div className="p-6 md:p-10">
+        <div className="mx-auto w-full max-w-[1440px] p-4 sm:p-6 md:p-10">
           {/* SAPAAN */}
-          <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-700 to-indigo-700 p-7 text-white md:p-9">
-            <div className="absolute -right-10 -top-20 h-64 w-64 rounded-full bg-white/10" />
+          <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-700 to-indigo-700 p-5 text-white sm:p-7 md:p-9">
+            <div className="pointer-events-none absolute -right-10 -top-20 h-64 w-64 rounded-full bg-white/10" />
+            <div className="pointer-events-none absolute -bottom-24 right-24 h-48 w-48 rounded-full bg-indigo-400/10 blur-2xl" />
 
             <div className="relative max-w-2xl">
               <p className="text-sm font-medium text-blue-100">
                 Selamat datang kembali,
               </p>
-              <h1 className="mt-2 text-2xl font-extrabold md:text-3xl">
+              <h1 className="mt-2 break-words text-2xl font-extrabold sm:text-3xl">
                 Halo, John Doe! 👋
               </h1>
               <p className="mt-3 text-sm leading-7 text-blue-100">
-                Kelola kebutuhan administrasi desa Anda melalui
-                E-SURAT DESA. Ajukan surat baru dan pantau
-                perkembangannya dengan mudah.
+                Kelola kebutuhan administrasi desa Anda melalui E-SURAT DESA.
+                Ajukan surat baru dan pantau perkembangannya dengan mudah.
               </p>
 
               <Link
                 href="/layanan"
-                className="mt-6 inline-flex rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-blue-700"
+                className="mt-6 inline-flex max-w-full items-center justify-center rounded-xl bg-white px-5 py-3 text-center text-sm font-bold text-blue-700 shadow-lg transition hover:-translate-y-0.5 hover:bg-blue-50"
               >
                 + Buat Pengajuan Baru
               </Link>
@@ -197,27 +225,29 @@ export default function DashboardPage() {
           </section>
 
           {/* STATISTIK */}
-          <section className="mt-9">
+          <section className="mt-8 sm:mt-9">
             <div className="mb-5">
               <h2 className="text-lg font-extrabold text-slate-900">
                 Ringkasan Pengajuan
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm leading-6 text-slate-500">
                 Informasi status seluruh permohonan surat Anda.
               </p>
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {statistik.map((item) => (
                 <div
                   key={item.label}
-                  className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm"
+                  className="min-w-0 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
                 >
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm font-semibold text-slate-500">
+                  <div className="flex min-w-0 items-center justify-between gap-3">
+                    <p className="min-w-0 text-sm font-semibold text-slate-500">
                       {item.label}
                     </p>
-                    <span className={`flex h-11 w-11 items-center justify-center rounded-xl text-xl ${item.warna}`}>
+                    <span
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ${item.warna}`}
+                    >
                       {item.icon}
                     </span>
                   </div>
@@ -234,50 +264,63 @@ export default function DashboardPage() {
           </section>
 
           {/* RIWAYAT PENGAJUAN */}
-          <section className="mt-10 rounded-2xl border border-slate-100 bg-white">
-            <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-6 sm:flex-row sm:items-center">
-              <div>
+          <section className="mt-8 min-w-0 overflow-hidden rounded-2xl border border-slate-100 bg-white sm:mt-10">
+            <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:p-6">
+              <div className="min-w-0">
                 <h2 className="font-extrabold text-slate-900">
                   Pengajuan Terbaru
                 </h2>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs leading-5 text-slate-400">
                   Daftar permohonan surat terakhir.
                 </p>
               </div>
 
               <Link
                 href="/riwayat"
-                className="text-sm font-bold text-blue-600 hover:text-blue-700"
+                className="w-fit shrink-0 text-sm font-bold text-blue-600 transition hover:text-blue-700"
               >
                 Lihat Semua →
               </Link>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="w-full overflow-x-auto">
               <table className="w-full min-w-[650px] text-left">
                 <thead className="bg-slate-50 text-xs text-slate-500">
                   <tr>
-                    <th className="px-6 py-4 font-bold">Nomor Pengajuan</th>
-                    <th className="px-6 py-4 font-bold">Jenis Layanan</th>
-                    <th className="px-6 py-4 font-bold">Tanggal</th>
-                    <th className="px-6 py-4 font-bold">Status</th>
+                    <th className="whitespace-nowrap px-6 py-4 font-bold">
+                      Nomor Pengajuan
+                    </th>
+                    <th className="whitespace-nowrap px-6 py-4 font-bold">
+                      Jenis Layanan
+                    </th>
+                    <th className="whitespace-nowrap px-6 py-4 font-bold">
+                      Tanggal
+                    </th>
+                    <th className="whitespace-nowrap px-6 py-4 font-bold">
+                      Status
+                    </th>
                   </tr>
                 </thead>
 
                 <tbody className="divide-y divide-slate-100">
                   {pengajuan.map((item) => (
-                    <tr key={item.nomor} className="text-sm">
-                      <td className="px-6 py-5 font-bold text-slate-700">
+                    <tr
+                      key={item.nomor}
+                      className="text-sm transition hover:bg-slate-50/70"
+                    >
+                      <td className="whitespace-nowrap px-6 py-5 font-bold text-slate-700">
                         {item.nomor}
                       </td>
-                      <td className="px-6 py-5 text-slate-600">
+                      <td className="whitespace-nowrap px-6 py-5 text-slate-600">
                         {item.layanan}
                       </td>
-                      <td className="px-6 py-5 text-slate-500">
+                      <td className="whitespace-nowrap px-6 py-5 text-slate-500">
                         {item.tanggal}
                       </td>
-                      <td className="px-6 py-5">
-                        <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${item.warna}`}>
+                      <td className="whitespace-nowrap px-6 py-5">
+                        <span
+                          className={`inline-flex rounded-full px-3 py-1.5 text-xs font-bold ${item.warna}`}
+                        >
                           {item.status}
                         </span>
                       </td>
@@ -286,38 +329,45 @@ export default function DashboardPage() {
                 </tbody>
               </table>
             </div>
+
+            <div className="border-t border-slate-100 px-5 py-3 text-center sm:hidden">
+              <p className="text-xs text-slate-400">
+                Geser tabel ke samping untuk melihat seluruh informasi.
+              </p>
+            </div>
           </section>
 
           {/* INFORMASI */}
-          <section className="mt-8 grid gap-5 md:grid-cols-2">
-            <div className="rounded-2xl border border-blue-100 bg-blue-50 p-6">
+          <section className="mt-8 grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2">
+            <div className="min-w-0 rounded-2xl border border-blue-100 bg-blue-50 p-5 sm:p-6">
               <div className="flex items-center gap-3">
-                <span className="text-2xl">💡</span>
+                <span className="shrink-0 text-2xl">💡</span>
                 <h3 className="font-extrabold text-blue-900">
                   Informasi Pelayanan
                 </h3>
               </div>
               <p className="mt-3 text-sm leading-7 text-blue-800">
-                Pastikan seluruh dokumen persyaratan telah disiapkan
-                sebelum mengajukan permohonan surat.
+                Pastikan seluruh dokumen persyaratan telah disiapkan sebelum
+                mengajukan permohonan surat.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-green-100 bg-green-50 p-6">
+            <div className="min-w-0 rounded-2xl border border-green-100 bg-green-50 p-5 sm:p-6">
               <div className="flex items-center gap-3">
-                <span className="text-2xl">🔒</span>
+                <span className="shrink-0 text-2xl">🔒</span>
                 <h3 className="font-extrabold text-green-900">
                   Keamanan Data
                 </h3>
               </div>
               <p className="mt-3 text-sm leading-7 text-green-800">
-                Gunakan akun pribadi dan jaga kerahasiaan informasi
-                login Anda saat menggunakan layanan.
+                Gunakan akun pribadi dan jaga kerahasiaan informasi login
+                Anda saat menggunakan layanan.
               </p>
             </div>
           </section>
 
-          <footer className="mt-10 border-t border-slate-200 py-6 text-center text-xs text-slate-400">
+          {/* FOOTER */}
+          <footer className="mt-10 border-t border-slate-200 py-6 text-center text-xs leading-6 text-slate-400">
             © 2026 E-SURAT DESA. Seluruh hak cipta dilindungi.
           </footer>
         </div>
