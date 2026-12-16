@@ -5,10 +5,27 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
+const menuNavigasi = [
+  { href: "/dashboard", icon: "▦", label: "Dashboard" },
+  { href: "/layanan", icon: "📋", label: "Ajukan Surat" },
+  { href: "/riwayat", icon: "🕘", label: "Riwayat Pengajuan" },
+  { href: "/profil", icon: "👤", label: "Profil Saya" },
+];
+
+const daftarLayanan = [
+  "Surat Keterangan Pindah",
+  "Surat Keterangan Domisili",
+  "Surat Keterangan Tidak Mampu",
+  "Surat Keterangan Usaha",
+  "Surat Keterangan Kelahiran",
+  "Surat Keterangan Kematian",
+];
+
 function FormPengajuan() {
   const searchParams = useSearchParams();
   const layananTerpilih = searchParams.get("layanan") || "";
 
+  const [sidebarTerbuka, setSidebarTerbuka] = useState(false);
   const [nama, setNama] = useState("");
   const [nik, setNik] = useState("");
   const [telepon, setTelepon] = useState("");
@@ -16,209 +33,519 @@ function FormPengajuan() {
   const [layanan, setLayanan] = useState(layananTerpilih);
   const [keperluan, setKeperluan] = useState("");
   const [dokumen, setDokumen] = useState<File | null>(null);
+  const [pesanFile, setPesanFile] = useState("");
+
+  const tutupSidebar = () => setSidebarTerbuka(false);
+
+  function handleFileChange(file: File | undefined) {
+    setPesanFile("");
+
+    if (!file) {
+      setDokumen(null);
+      return;
+    }
+
+    const formatDiizinkan = [
+      "application/pdf",
+      "image/jpeg",
+      "image/png",
+    ];
+
+    if (!formatDiizinkan.includes(file.type)) {
+      setDokumen(null);
+      setPesanFile("Format file harus PDF, JPG, atau PNG.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setDokumen(null);
+      setPesanFile("Ukuran file maksimal 5 MB.");
+      return;
+    }
+
+    setDokumen(file);
+  }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
+    if (nik.length !== 16) {
+      alert("NIK harus terdiri dari 16 digit.");
+      return;
+    }
+
+    if (pesanFile) {
+      alert(pesanFile);
+      return;
+    }
+
     alert(
-      "Formulir berhasil divalidasi. Pengiriman ke server akan diaktifkan setelah backend selesai dibuat."
+      "Formulir berhasil divalidasi. Pengiriman dan penyimpanan data ke server akan diaktifkan setelah backend selesai dibuat."
     );
   }
 
   return (
-    <main className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="container-main flex items-center justify-between py-5">
-          <Link href="/" className="text-xl font-extrabold text-blue-800">
-            E-SURAT DESA
-          </Link>
+    <main className="min-h-screen overflow-x-hidden bg-slate-50">
+      {/* OVERLAY SIDEBAR */}
+      {sidebarTerbuka && (
+        <button
+          type="button"
+          aria-label="Tutup menu"
+          onClick={tutupSidebar}
+          className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] lg:hidden"
+        />
+      )}
+
+      {/* SIDEBAR */}
+      <aside
+        className={`fixed left-0 top-0 z-50 flex h-screen w-64 flex-col border-r border-slate-100 bg-white shadow-xl transition-transform duration-300 ease-in-out lg:translate-x-0 lg:shadow-none ${
+          sidebarTerbuka ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-slate-100 px-6">
           <Link
-            href="/layanan"
-            className="text-sm font-semibold text-slate-600 hover:text-blue-700"
+            href="/"
+            onClick={tutupSidebar}
+            className="flex min-w-0 items-center gap-3"
           >
-            ← Kembali ke Layanan
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-xl text-white">
+              🏛️
+            </div>
+            <div className="min-w-0">
+              <h1 className="font-extrabold text-slate-900">E-SURAT DESA</h1>
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                Masyarakat
+              </p>
+            </div>
+          </Link>
+
+          <button
+            type="button"
+            onClick={tutupSidebar}
+            aria-label="Tutup sidebar"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xl text-slate-500 transition hover:bg-slate-100 lg:hidden"
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-4 py-7">
+          <p className="mb-4 px-3 text-[10px] font-extrabold uppercase tracking-[2px] text-slate-400">
+            Menu Utama
+          </p>
+
+          <nav className="space-y-2">
+            {menuNavigasi.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={tutupSidebar}
+                className={`flex min-w-0 items-center gap-3 rounded-xl px-4 py-3 transition ${
+                  item.href === "/layanan"
+                    ? "bg-blue-50 font-bold text-blue-700"
+                    : "font-semibold text-slate-600 hover:bg-slate-50 hover:text-blue-600"
+                }`}
+              >
+                <span className="shrink-0">{item.icon}</span>
+                <span className="truncate">{item.label}</span>
+              </Link>
+            ))}
+          </nav>
+
+          <p className="mb-4 mt-10 px-3 text-[10px] font-extrabold uppercase tracking-[2px] text-slate-400">
+            Lainnya
+          </p>
+
+          <Link
+            href="/"
+            onClick={tutupSidebar}
+            className="flex items-center gap-3 rounded-xl px-4 py-3 font-semibold text-red-500 transition hover:bg-red-50"
+          >
+            <span>↪</span>
+            Keluar
           </Link>
         </div>
-      </header>
 
-      <section className="container-main max-w-3xl py-12">
-        <div className="mb-8">
-          <span className="text-sm font-bold uppercase tracking-wider text-blue-700">
-            Pelayanan Masyarakat
-          </span>
-          <h1 className="mt-3 text-3xl font-extrabold text-slate-900">
-            Formulir Pengajuan Surat
-          </h1>
-          <p className="mt-3 leading-7 text-slate-600">
-            Lengkapi informasi berikut untuk mengajukan surat administrasi desa.
-          </p>
-        </div>
-
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:p-8"
-        >
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">
-              Informasi Pemohon
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Masukkan identitas sesuai data kependudukan.
-            </p>
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
-              Nama Lengkap
-            </label>
-            <input
-              required
-              value={nama}
-              onChange={(e) => setNama(e.target.value)}
-              placeholder="Masukkan nama lengkap"
-              className="form-input w-full"
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
-              NIK
-            </label>
-            <input
-              required
-              type="text"
-              inputMode="numeric"
-              maxLength={16}
-              minLength={16}
-              value={nik}
-              onChange={(e) => setNik(e.target.value.replace(/\D/g, ""))}
-              placeholder="Masukkan 16 digit NIK"
-              className="form-input w-full"
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
-              Nomor Telepon
-            </label>
-            <input
-              required
-              type="tel"
-              value={telepon}
-              onChange={(e) => setTelepon(e.target.value)}
-              placeholder="Contoh: 08xxxxxxxxxx"
-              className="form-input w-full"
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
-              Alamat Lengkap
-            </label>
-            <textarea
-              required
-              rows={3}
-              value={alamat}
-              onChange={(e) => setAlamat(e.target.value)}
-              placeholder="Masukkan alamat tempat tinggal"
-              className="form-input w-full"
-            />
-          </div>
-
-          <div className="border-t border-slate-100 pt-6">
-            <h2 className="text-lg font-bold text-slate-900">
-              Detail Pengajuan
-            </h2>
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
-              Jenis Layanan Surat
-            </label>
-            <select
-              required
-              value={layanan}
-              onChange={(e) => setLayanan(e.target.value)}
-              className="form-input w-full"
-            >
-              <option value="">Pilih jenis surat</option>
-              <option value="Surat Keterangan Pindah">Surat Keterangan Pindah</option>
-              <option value="Surat Keterangan Domisili">Surat Keterangan Domisili</option>
-              <option value="Surat Keterangan Tidak Mampu">Surat Keterangan Tidak Mampu</option>
-              <option value="Surat Keterangan Usaha">Surat Keterangan Usaha</option>
-              <option value="Surat Keterangan Kelahiran">Surat Keterangan Kelahiran</option>
-              <option value="Surat Keterangan Kematian">Surat Keterangan Kematian</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
-              Keperluan Pengajuan
-            </label>
-            <textarea
-              required
-              rows={4}
-              value={keperluan}
-              onChange={(e) => setKeperluan(e.target.value)}
-              placeholder="Jelaskan keperluan pengajuan surat"
-              className="form-input w-full"
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
-              Dokumen Pendukung
-            </label>
-            <input
-              type="file"
-              accept=".pdf,.jpg,.jpeg,.png"
-              onChange={(e) => setDokumen(e.target.files?.[0] || null)}
-              className="form-input w-full"
-            />
-            <p className="mt-2 text-xs text-slate-500">
-              Format PDF, JPG, atau PNG. Unggah dokumen sesuai persyaratan layanan.
-            </p>
-            {dokumen && (
-              <p className="mt-2 text-sm text-blue-700">
-                File dipilih: {dokumen.name}
+        <div className="shrink-0 border-t border-slate-100 p-5">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 font-extrabold text-blue-700">
+              JD
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-slate-800">
+                John Doe
               </p>
-            )}
+              <p className="text-xs text-slate-400">Masyarakat</p>
+            </div>
           </div>
-
-          <div className="rounded-xl bg-blue-50 p-4 text-sm leading-6 text-blue-800">
-            Pastikan informasi yang dimasukkan sudah benar. Saat ini formulir
-            masih dalam tahap frontend dan belum menyimpan data ke database.
-          </div>
-
-          <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-            <button
-              type="submit"
-              className="btn-primary flex-1"
-            >
-              Kirim Pengajuan
-            </button>
-            <Link
-              href="/layanan"
-              className="btn-outline flex-1 text-center"
-            >
-              Batal
-            </Link>
-          </div>
-        </form>
-      </section>
-
-      <footer className="border-t border-slate-200 bg-white py-6">
-        <div className="container-main text-center text-sm text-slate-500">
-          © 2026 E-SURAT DESA. Sistem Pelayanan Administrasi Desa.
         </div>
-      </footer>
+      </aside>
+
+      {/* KONTEN UTAMA */}
+      <div className="min-h-screen min-w-0 lg:ml-64">
+        {/* HEADER */}
+        <header className="sticky top-0 z-30 border-b border-slate-100 bg-white">
+          <div className="flex min-h-[76px] items-center justify-between gap-3 px-4 py-4 sm:px-6 md:px-10">
+            <div className="flex min-w-0 items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setSidebarTerbuka(true)}
+                aria-label="Buka menu navigasi"
+                aria-expanded={sidebarTerbuka}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-xl text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 lg:hidden"
+              >
+                ☰
+              </button>
+
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-slate-400">
+                  Portal Masyarakat / Pengajuan
+                </p>
+                <h2 className="mt-1 text-lg font-extrabold text-slate-900 sm:text-xl">
+                  Formulir Pengajuan
+                </h2>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2 border-l border-slate-200 pl-3 sm:gap-3 sm:pl-4">
+              <div className="hidden text-right sm:block">
+                <p className="text-sm font-bold text-slate-800">John Doe</p>
+                <p className="text-xs text-slate-400">Masyarakat</p>
+              </div>
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 font-extrabold text-blue-700">
+                JD
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* ISI HALAMAN */}
+        <div className="mx-auto w-full max-w-[1100px] p-4 sm:p-6 md:p-10">
+          {/* JUDUL */}
+          <section className="relative mb-8 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-700 to-indigo-700 p-6 text-white sm:p-8">
+            <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-white/10" />
+
+            <div className="relative max-w-2xl">
+              <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-blue-100">
+                Pelayanan Masyarakat
+              </span>
+
+              <h1 className="mt-4 text-2xl font-extrabold leading-tight sm:text-3xl">
+                Formulir Pengajuan Surat
+              </h1>
+
+              <p className="mt-3 text-sm leading-7 text-blue-100 sm:text-base">
+                Lengkapi informasi berikut dengan benar untuk mengajukan
+                surat administrasi desa secara online.
+              </p>
+            </div>
+          </section>
+
+          {/* INFORMASI TAHAPAN */}
+          <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 font-extrabold text-blue-700">
+                1
+              </span>
+              <div>
+                <p className="text-sm font-bold text-slate-800">Data Pemohon</p>
+                <p className="text-xs text-slate-400">Identitas diri</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 font-extrabold text-blue-700">
+                2
+              </span>
+              <div>
+                <p className="text-sm font-bold text-slate-800">Detail Surat</p>
+                <p className="text-xs text-slate-400">Jenis dan keperluan</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 font-extrabold text-blue-700">
+                3
+              </span>
+              <div>
+                <p className="text-sm font-bold text-slate-800">Dokumen</p>
+                <p className="text-xs text-slate-400">File pendukung</p>
+              </div>
+            </div>
+          </div>
+
+          {/* FORMULIR */}
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 md:p-8"
+          >
+            {/* DATA PEMOHON */}
+            <section>
+              <div className="mb-5 border-b border-slate-100 pb-4">
+                <h2 className="text-lg font-extrabold text-slate-900">
+                  01. Informasi Pemohon
+                </h2>
+                <p className="mt-1 text-sm leading-6 text-slate-500">
+                  Masukkan identitas sesuai data kependudukan.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div className="min-w-0">
+                  <label
+                    htmlFor="nama"
+                    className="mb-2 block text-sm font-semibold text-slate-700"
+                  >
+                    Nama Lengkap <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="nama"
+                    required
+                    value={nama}
+                    onChange={(e) => setNama(e.target.value)}
+                    placeholder="Masukkan nama lengkap"
+                    autoComplete="name"
+                    className="form-input w-full min-w-0"
+                  />
+                </div>
+
+                <div className="min-w-0">
+                  <label
+                    htmlFor="nik"
+                    className="mb-2 block text-sm font-semibold text-slate-700"
+                  >
+                    NIK <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="nik"
+                    required
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={16}
+                    minLength={16}
+                    value={nik}
+                    onChange={(e) =>
+                      setNik(e.target.value.replace(/\D/g, "").slice(0, 16))
+                    }
+                    placeholder="Masukkan 16 digit NIK"
+                    className="form-input w-full min-w-0"
+                  />
+                  <p className="mt-1.5 text-xs text-slate-400">
+                    {nik.length}/16 digit
+                  </p>
+                </div>
+
+                <div className="min-w-0 md:col-span-2">
+                  <label
+                    htmlFor="telepon"
+                    className="mb-2 block text-sm font-semibold text-slate-700"
+                  >
+                    Nomor Telepon <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="telepon"
+                    required
+                    type="tel"
+                    value={telepon}
+                    onChange={(e) => setTelepon(e.target.value)}
+                    placeholder="Contoh: 08xxxxxxxxxx"
+                    autoComplete="tel"
+                    className="form-input w-full min-w-0"
+                  />
+                </div>
+
+                <div className="min-w-0 md:col-span-2">
+                  <label
+                    htmlFor="alamat"
+                    className="mb-2 block text-sm font-semibold text-slate-700"
+                  >
+                    Alamat Lengkap <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    id="alamat"
+                    required
+                    rows={3}
+                    value={alamat}
+                    onChange={(e) => setAlamat(e.target.value)}
+                    placeholder="Masukkan alamat tempat tinggal"
+                    autoComplete="street-address"
+                    className="form-input w-full min-w-0 resize-y"
+                  />
+                </div>
+              </div>
+            </section>
+
+            {/* DETAIL PENGAJUAN */}
+            <section>
+              <div className="mb-5 border-b border-slate-100 pb-4">
+                <h2 className="text-lg font-extrabold text-slate-900">
+                  02. Detail Pengajuan
+                </h2>
+                <p className="mt-1 text-sm leading-6 text-slate-500">
+                  Pilih jenis surat dan jelaskan tujuan pengajuan.
+                </p>
+              </div>
+
+              <div className="space-y-5">
+                <div className="min-w-0">
+                  <label
+                    htmlFor="layanan"
+                    className="mb-2 block text-sm font-semibold text-slate-700"
+                  >
+                    Jenis Layanan Surat <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    id="layanan"
+                    required
+                    value={layanan}
+                    onChange={(e) => setLayanan(e.target.value)}
+                    className="form-input w-full min-w-0"
+                  >
+                    <option value="">Pilih jenis surat</option>
+                    {daftarLayanan.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="min-w-0">
+                  <label
+                    htmlFor="keperluan"
+                    className="mb-2 block text-sm font-semibold text-slate-700"
+                  >
+                    Keperluan Pengajuan <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    id="keperluan"
+                    required
+                    rows={4}
+                    value={keperluan}
+                    onChange={(e) => setKeperluan(e.target.value)}
+                    placeholder="Jelaskan tujuan atau keperluan pengajuan surat..."
+                    className="form-input w-full min-w-0 resize-y"
+                  />
+                </div>
+              </div>
+            </section>
+
+            {/* DOKUMEN */}
+            <section>
+              <div className="mb-5 border-b border-slate-100 pb-4">
+                <h2 className="text-lg font-extrabold text-slate-900">
+                  03. Dokumen Pendukung
+                </h2>
+                <p className="mt-1 text-sm leading-6 text-slate-500">
+                  Unggah dokumen yang diperlukan untuk mendukung pengajuan.
+                </p>
+              </div>
+
+              <label
+                htmlFor="dokumen"
+                className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-6 text-center transition hover:border-blue-300 hover:bg-blue-50/50 sm:p-8"
+              >
+                <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-3xl">
+                  📁
+                </span>
+                <span className="text-sm font-bold text-slate-800">
+                  Klik untuk memilih dokumen
+                </span>
+                <span className="mt-2 text-xs leading-5 text-slate-500">
+                  Format PDF, JPG, atau PNG. Maksimal 5 MB.
+                </span>
+
+                <input
+                  id="dokumen"
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  onChange={(e) => handleFileChange(e.target.files?.[0])}
+                  className="sr-only"
+                />
+              </label>
+
+              {dokumen && (
+                <div className="mt-4 flex min-w-0 items-center gap-3 rounded-xl border border-green-200 bg-green-50 p-4">
+                  <span className="text-2xl">📄</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold text-green-800">
+                      {dokumen.name}
+                    </p>
+                    <p className="text-xs text-green-700">
+                      {(dokumen.size / 1024 / 1024).toFixed(2)} MB · File dipilih
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDokumen(null);
+                      setPesanFile("");
+                    }}
+                    className="shrink-0 rounded-lg px-3 py-2 text-xs font-bold text-red-600 transition hover:bg-red-100"
+                  >
+                    Hapus
+                  </button>
+                </div>
+              )}
+
+              {pesanFile && (
+                <p className="mt-3 text-sm font-semibold text-red-600">
+                  {pesanFile}
+                </p>
+              )}
+            </section>
+
+            {/* INFORMASI */}
+            <div className="rounded-xl border border-blue-100 bg-blue-50 p-4">
+              <div className="flex items-start gap-3">
+                <span className="text-xl">ℹ️</span>
+                <p className="text-sm leading-6 text-blue-800">
+                  Pastikan informasi yang dimasukkan sudah benar. Formulir ini
+                  masih dalam tahap frontend dan belum menyimpan data ke
+                  database. Persyaratan dokumen akan disesuaikan dengan SOP
+                  desa yang digunakan.
+                </p>
+              </div>
+            </div>
+
+            {/* TOMBOL */}
+            <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row">
+              <Link
+                href="/layanan"
+                className="btn-outline flex w-full items-center justify-center text-center sm:w-1/3"
+              >
+                Batal
+              </Link>
+
+              <button
+                type="submit"
+                className="btn-primary flex w-full flex-1 items-center justify-center gap-2"
+              >
+                Kirim Pengajuan
+                <span>→</span>
+              </button>
+            </div>
+          </form>
+
+          {/* FOOTER */}
+          <footer className="mt-10 border-t border-slate-200 py-6 text-center text-xs leading-6 text-slate-400">
+            © 2026 E-SURAT DESA. Sistem Pelayanan Administrasi Desa.
+          </footer>
+        </div>
+      </div>
     </main>
   );
 }
 
 export default function PengajuanPage() {
   return (
-    <Suspense fallback={<div className="p-10 text-center">Memuat formulir...</div>}>
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6 text-center text-sm font-medium text-slate-500">
+          Memuat formulir pengajuan...
+        </div>
+      }
+    >
       <FormPengajuan />
     </Suspense>
   );
