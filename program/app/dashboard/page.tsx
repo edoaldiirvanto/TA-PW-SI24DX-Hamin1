@@ -217,7 +217,7 @@ export default function DashboardPage() {
 
               <Link
                 href="/layanan"
-                className="mt-6 inline-flex max-w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-center text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-blue-50"
+                className="mt-6 inline-flex max-w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-center text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-blue-500"
               >
                 + Buat Pengajuan Baru
               </Link>
