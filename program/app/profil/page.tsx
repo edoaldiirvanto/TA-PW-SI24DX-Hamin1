@@ -3,6 +3,24 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+function Field({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  return (
+    <div>
+      <p className="text-xs font-medium text-slate-500 sm:text-sm">
+        {label}
+      </p>
+      <p className="mt-2 break-words text-sm font-semibold leading-6 text-slate-800 sm:text-base">
+        {value || "-"}
+      </p>
+    </div>
+  );
+}
 
 export default function ProfilPage() {
   const [nama, setNama] = useState("Budi Santoso");
@@ -47,24 +65,7 @@ export default function ProfilPage() {
     setPesan("");
   }
 
-  function Field({
-    label,
-    value,
-  }: {
-    label: string;
-    value: string;
-  }) {
-    return (
-      <div>
-        <p className="text-xs font-medium text-slate-500 sm:text-sm">
-          {label}
-        </p>
-        <p className="mt-2 break-words text-sm font-semibold leading-6 text-slate-800 sm:text-base">
-          {value || "-"}
-        </p>
-      </div>
-    );
-  }
+ 
 
   return (
     <main className="min-h-screen bg-slate-50">
