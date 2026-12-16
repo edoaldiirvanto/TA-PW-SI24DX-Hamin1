@@ -45,13 +45,21 @@ function FormPengajuan() {
     return;
   }
 
+  const daftarFile = Array.from(files);
+
+  // Validasi maksimal 7 berkas
+  if (daftarFile.length > 7) {
+    setDokumen([]);
+    setPesanFile("Maksimal 7 berkas untuk satu pengajuan.");
+    return;
+  }
+
+  // Format file yang diperbolehkan
   const formatDiizinkan = [
     "application/pdf",
     "image/jpeg",
     "image/png",
   ];
-
-  const daftarFile = Array.from(files);
 
   const fileTidakValid = daftarFile.find(
     (file) => !formatDiizinkan.includes(file.type)
@@ -63,6 +71,7 @@ function FormPengajuan() {
     return;
   }
 
+  // Maksimal 5 MB untuk setiap file
   const fileTerlaluBesar = daftarFile.find(
     (file) => file.size > 5 * 1024 * 1024
   );
@@ -441,6 +450,7 @@ function FormPengajuan() {
             </section>
 
             
+
 {/* DOKUMEN */}
 <section>
   <div className="mb-5 border-b border-slate-100 pb-4">
@@ -448,7 +458,7 @@ function FormPengajuan() {
       03. Dokumen Pendukung
     </h2>
     <p className="mt-1 text-sm leading-6 text-slate-500">
-      Unggah satu atau beberapa dokumen yang diperlukan untuk mendukung pengajuan.
+      Unggah dokumen yang diperlukan untuk mendukung pengajuan.
     </p>
   </div>
 
@@ -465,7 +475,8 @@ function FormPengajuan() {
     </span>
 
     <span className="mt-2 text-xs leading-5 text-slate-500">
-      PDF, JPG, atau PNG. Maksimal 5 MB per file.
+      Format PDF, JPG, atau PNG.
+      Maksimal 5 MB per file dan 7 berkas.
     </span>
 
     <input
@@ -484,8 +495,9 @@ function FormPengajuan() {
         <p className="text-sm font-bold text-slate-800">
           Dokumen Terpilih
         </p>
+
         <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700">
-          {dokumen.length} File
+          {dokumen.length}/7 Berkas
         </span>
       </div>
 
@@ -500,6 +512,7 @@ function FormPengajuan() {
             <p className="truncate text-sm font-bold text-green-800">
               {file.name}
             </p>
+
             <p className="text-xs text-green-700">
               {(file.size / 1024 / 1024).toFixed(2)} MB
             </p>
@@ -507,11 +520,12 @@ function FormPengajuan() {
 
           <button
             type="button"
-            onClick={() =>
+            onClick={() => {
               setDokumen((sebelumnya) =>
                 sebelumnya.filter((_, i) => i !== index)
-              )
-            }
+              );
+              setPesanFile("");
+            }}
             className="shrink-0 rounded-lg px-3 py-2 text-xs font-bold text-red-600 transition hover:bg-red-100"
           >
             Hapus
