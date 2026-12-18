@@ -4,6 +4,62 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth-guard";
 
+
+export async function GET() {
+  try {
+    const auth = await requireRole("MASYARAKAT");
+
+    if (auth.response) {
+      return auth.response;
+    }
+
+    const pengajuan = await prisma.pengajuan.findMany({
+      where: {
+        userId: auth.user.id,
+      },
+      select: {
+        id: true,
+        nomor: true,
+        keperluan: true,
+        status: true,
+        catatan: true,
+        createdAt: true,
+        updatedAt: true,
+        layanan: {
+          select: {
+            nama: true,
+            estimasi: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Riwayat pengajuan berhasil diambil.",
+        total: pengajuan.length,
+        data: pengajuan,
+      },
+      { status: 200 },
+    );
+  } catch (error) {
+    console.error("Get riwayat pengajuan API error:", error);
+
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Terjadi kesalahan saat mengambil riwayat pengajuan.",
+      },
+      { status: 500 },
+    );
+  }
+}
+
+
 export async function POST(request: NextRequest) {
   try {
     const auth = await requireRole("MASYARAKAT");
