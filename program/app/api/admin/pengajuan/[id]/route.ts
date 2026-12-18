@@ -62,7 +62,6 @@ export async function GET(
             namaAsli: true,
             mimeType: true,
             ukuran: true,
-            url: true,
             createdAt: true,
           },
         },
