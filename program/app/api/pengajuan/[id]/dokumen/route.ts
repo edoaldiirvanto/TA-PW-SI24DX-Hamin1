@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   PutObjectCommand,
   HeadObjectCommand,
+  GetObjectCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { prisma } from "@/lib/prisma";
@@ -11,9 +12,7 @@ import { requireAuth, requireRole } from "@/lib/auth-guard";
 import { s3, STORAGE_BUCKET } from "@/lib/storage";
 
 type RouteContext = {
-  params: Promise<{
-    id: string;
-  }>;
+  params: Promise<{ id: string }>;
 };
 
 const MAKSIMAL_FILE = 7;
@@ -25,6 +24,45 @@ const FORMAT_FILE: Record<string, string> = {
   "image/png": "png",
 };
 
+function validasiMagicBytes(
+  mimeType: string,
+  bytes: Uint8Array,
+): boolean {
+  if (mimeType === "application/pdf") {
+    return (
+      bytes.length >= 5 &&
+      bytes[0] === 0x25 &&
+      bytes[1] === 0x50 &&
+      bytes[2] === 0x44 &&
+      bytes[3] === 0x46 &&
+      bytes[4] === 0x2d
+    );
+  }
+
+  if (mimeType === "image/jpeg") {
+    return (
+      bytes.length >= 3 &&
+      bytes[0] === 0xff &&
+      bytes[1] === 0xd8 &&
+      bytes[2] === 0xff
+    );
+  }
+
+  if (mimeType === "image/png") {
+    const tandaPNG = [
+      0x89, 0x50, 0x4e, 0x47,
+      0x0d, 0x0a, 0x1a, 0x0a,
+    ];
+
+    return (
+      bytes.length >= 8 &&
+      tandaPNG.every((nilai, index) => bytes[index] === nilai)
+    );
+  }
+
+  return false;
+}
+
 // GET: Daftar dokumen dalam satu pengajuan
 export async function GET(
   request: Request,
@@ -32,7 +70,6 @@ export async function GET(
 ) {
   try {
     const auth = await requireAuth();
-
     if (auth.response) return auth.response;
 
     const { id } = await params;
@@ -49,10 +86,7 @@ export async function GET(
 
     const pengajuan = await prisma.pengajuan.findUnique({
       where: { id },
-      select: {
-        id: true,
-        userId: true,
-      },
+      select: { id: true, userId: true },
     });
 
     if (
@@ -67,9 +101,7 @@ export async function GET(
     }
 
     const dokumen = await prisma.dokumen.findMany({
-      where: {
-        pengajuanId: id,
-      },
+      where: { pengajuanId: id },
       select: {
         id: true,
         namaFile: true,
@@ -78,19 +110,14 @@ export async function GET(
         ukuran: true,
         createdAt: true,
       },
-      orderBy: {
-        createdAt: "desc",
-      },
+      orderBy: { createdAt: "desc" },
     });
 
     return NextResponse.json(
       {
         success: true,
         message: "Daftar dokumen berhasil diambil.",
-        data: {
-          total: dokumen.length,
-          dokumen,
-        },
+        data: { total: dokumen.length, dokumen },
       },
       { status: 200 },
     );
@@ -114,21 +141,15 @@ export async function POST(
 ) {
   try {
     const auth = await requireRole("MASYARAKAT");
-
     if (auth.response) return auth.response;
 
     const { id } = await params;
 
     const pengajuan = await prisma.pengajuan.findFirst({
-      where: {
-        id,
-        userId: auth.user.id,
-      },
+      where: { id, userId: auth.user.id },
       select: {
         id: true,
-        _count: {
-          select: { dokumen: true },
-        },
+        _count: { select: { dokumen: true } },
       },
     });
 
@@ -226,21 +247,15 @@ export async function PUT(
 ) {
   try {
     const auth = await requireRole("MASYARAKAT");
-
     if (auth.response) return auth.response;
 
     const { id } = await params;
 
     const pengajuan = await prisma.pengajuan.findFirst({
-      where: {
-        id,
-        userId: auth.user.id,
-      },
+      where: { id, userId: auth.user.id },
       select: {
         id: true,
-        _count: {
-          select: { dokumen: true },
-        },
+        _count: { select: { dokumen: true } },
       },
     });
 
@@ -308,14 +323,48 @@ export async function PUT(
       }),
     );
 
-    if (
-      objek.ContentLength !== ukuran ||
-      objek.ContentType !== mimeType
-    ) {
+    console.log("=== PEMERIKSAAN DOKUMEN ===");
+    console.log("Ukuran request:", ukuran);
+    console.log("Ukuran storage:", objek.ContentLength);
+    console.log("MIME request:", mimeType);
+    console.log("MIME storage:", objek.ContentType);
+
+    if (objek.ContentLength !== ukuran) {
       return NextResponse.json(
         {
           success: false,
-          message: "File di penyimpanan tidak sesuai dengan data upload.",
+          message: "Ukuran file di storage tidak sesuai.",
+        },
+        { status: 400 },
+      );
+    }
+
+    // Baca maksimal 8 byte awal untuk memeriksa format asli file.
+    const hasilFile = await s3.send(
+      new GetObjectCommand({
+        Bucket: STORAGE_BUCKET,
+        Key: objectKey,
+        Range: "bytes=0-7",
+      }),
+    );
+
+    if (!hasilFile.Body) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Isi file tidak dapat diperiksa.",
+        },
+        { status: 400 },
+      );
+    }
+
+    const bytes = await hasilFile.Body.transformToByteArray();
+
+    if (!validasiMagicBytes(mimeType, bytes)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Isi file tidak sesuai dengan format yang dikirim.",
         },
         { status: 400 },
       );
