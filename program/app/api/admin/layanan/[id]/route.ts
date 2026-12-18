@@ -62,6 +62,7 @@ export async function PATCH(
     }
 
     const data = body as Record<string, unknown>;
+
     const allowedFields = [
       "nama",
       "deskripsi",
@@ -79,7 +80,8 @@ export async function PATCH(
       return NextResponse.json(
         {
           success: false,
-          message: "Field kosong atau terdapat field yang tidak diizinkan.",
+          message:
+            "Field kosong atau terdapat field yang tidak diizinkan.",
         },
         { status: 400 },
       );
@@ -237,6 +239,149 @@ export async function PATCH(
       {
         success: false,
         message: "Terjadi kesalahan saat memperbarui layanan.",
+      },
+      { status: 500 },
+    );
+  }
+}
+
+// DELETE: Menghapus atau menonaktifkan layanan
+export async function DELETE(
+  _request: Request,
+  context: RouteContext,
+) {
+  try {
+    const auth = await requireRole("ADMIN_DESA");
+
+    if (auth.response) {
+      return auth.response;
+    }
+
+    const { id } = await context.params;
+
+    if (!id || !id.trim()) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "ID layanan tidak valid.",
+        },
+        { status: 400 },
+      );
+    }
+
+    const layanan = await prisma.layanan.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        nama: true,
+        _count: {
+          select: {
+            pengajuan: true,
+          },
+        },
+      },
+    });
+
+    if (!layanan) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Layanan tidak ditemukan.",
+        },
+        { status: 404 },
+      );
+    }
+
+    // Layanan yang memiliki pengajuan hanya dinonaktifkan.
+    if (layanan._count.pengajuan > 0) {
+      const hasil = await prisma.layanan.update({
+        where: { id },
+        data: { aktif: false },
+        select: {
+          id: true,
+          nama: true,
+          aktif: true,
+        },
+      });
+
+      return NextResponse.json(
+        {
+          success: true,
+          message:
+            "Layanan memiliki riwayat pengajuan sehingga hanya dinonaktifkan.",
+          data: {
+            ...hasil,
+            totalPengajuan: layanan._count.pengajuan,
+            dihapusPermanen: false,
+          },
+        },
+        { status: 200 },
+      );
+    }
+
+    // Hapus permanen jika belum memiliki pengajuan.
+    const penghapusan = await prisma.layanan.deleteMany({
+      where: {
+        id,
+        pengajuan: {
+          none: {},
+        },
+      },
+    });
+
+    if (penghapusan.count === 1) {
+      return NextResponse.json(
+        {
+          success: true,
+          message: "Layanan berhasil dihapus secara permanen.",
+          data: {
+            id: layanan.id,
+            nama: layanan.nama,
+            dihapusPermanen: true,
+          },
+        },
+        { status: 200 },
+      );
+    }
+
+    // Jika ada pengajuan baru saat proses berlangsung,
+    // layanan diamankan dengan menonaktifkannya.
+    const penonaktifan = await prisma.layanan.updateMany({
+      where: { id },
+      data: { aktif: false },
+    });
+
+    if (penonaktifan.count === 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Layanan tidak ditemukan.",
+        },
+        { status: 404 },
+      );
+    }
+
+    return NextResponse.json(
+      {
+        success: true,
+        message:
+          "Layanan memiliki pengajuan sehingga hanya dinonaktifkan.",
+        data: {
+          id: layanan.id,
+          nama: layanan.nama,
+          aktif: false,
+          dihapusPermanen: false,
+        },
+      },
+      { status: 200 },
+    );
+  } catch (error) {
+    console.error("Delete admin layanan API error:", error);
+
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Terjadi kesalahan saat menghapus layanan.",
       },
       { status: 500 },
     );
