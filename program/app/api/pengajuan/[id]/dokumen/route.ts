@@ -7,7 +7,7 @@ import {
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { prisma } from "@/lib/prisma";
-import { requireRole } from "@/lib/auth-guard";
+import { requireAuth, requireRole } from "@/lib/auth-guard";
 import { s3, STORAGE_BUCKET } from "@/lib/storage";
 
 type RouteContext = {
@@ -25,6 +25,89 @@ const FORMAT_FILE: Record<string, string> = {
   "image/png": "png",
 };
 
+// GET: Daftar dokumen dalam satu pengajuan
+export async function GET(
+  request: Request,
+  { params }: RouteContext,
+) {
+  try {
+    const auth = await requireAuth();
+
+    if (auth.response) return auth.response;
+
+    const { id } = await params;
+
+    if (
+      auth.user.role !== "MASYARAKAT" &&
+      auth.user.role !== "ADMIN_DESA"
+    ) {
+      return NextResponse.json(
+        { success: false, message: "Anda tidak memiliki hak akses." },
+        { status: 403 },
+      );
+    }
+
+    const pengajuan = await prisma.pengajuan.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        userId: true,
+      },
+    });
+
+    if (
+      !pengajuan ||
+      (auth.user.role === "MASYARAKAT" &&
+        pengajuan.userId !== auth.user.id)
+    ) {
+      return NextResponse.json(
+        { success: false, message: "Pengajuan tidak ditemukan." },
+        { status: 404 },
+      );
+    }
+
+    const dokumen = await prisma.dokumen.findMany({
+      where: {
+        pengajuanId: id,
+      },
+      select: {
+        id: true,
+        namaFile: true,
+        namaAsli: true,
+        mimeType: true,
+        ukuran: true,
+        createdAt: true,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Daftar dokumen berhasil diambil.",
+        data: {
+          total: dokumen.length,
+          dokumen,
+        },
+      },
+      { status: 200 },
+    );
+  } catch (error) {
+    console.error("Get document list API error:", error);
+
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Terjadi kesalahan saat mengambil daftar dokumen.",
+      },
+      { status: 500 },
+    );
+  }
+}
+
+// POST: Membuat URL upload dokumen
 export async function POST(
   request: NextRequest,
   { params }: RouteContext,
@@ -136,6 +219,7 @@ export async function POST(
   }
 }
 
+// PUT: Konfirmasi upload dan simpan metadata dokumen
 export async function PUT(
   request: NextRequest,
   { params }: RouteContext,
@@ -188,11 +272,7 @@ export async function PUT(
 
     const ekstensi = FORMAT_FILE[mimeType];
 
-    if (
-      !ekstensi ||
-      ukuran <= 0 ||
-      ukuran > MAKSIMAL_UKURAN
-    ) {
+    if (!ekstensi || ukuran <= 0 || ukuran > MAKSIMAL_UKURAN) {
       return NextResponse.json(
         { success: false, message: "Informasi dokumen tidak memenuhi ketentuan." },
         { status: 400 },
