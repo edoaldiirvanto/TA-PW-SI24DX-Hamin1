@@ -35,3 +35,53 @@ export async function createSession(userId: string): Promise<void> {
     expires: expiresAt,
   });
 }
+
+
+
+export async function getCurrentUser() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+
+  if (!token) {
+    return null;
+  }
+
+  const tokenHash = createHash("sha256")
+    .update(token)
+    .digest("hex");
+
+  const session = await prisma.session.findUnique({
+    where: { tokenHash },
+    include: {
+      user: {
+        select: {
+          id: true,
+          email: true,
+          role: true,
+          profil: {
+            select: {
+              nama: true,
+              nik: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!session) {
+    cookieStore.delete(SESSION_COOKIE_NAME);
+    return null;
+  }
+
+  if (session.expiresAt <= new Date()) {
+    await prisma.session.delete({
+      where: { id: session.id },
+    });
+
+    cookieStore.delete(SESSION_COOKIE_NAME);
+    return null;
+  }
+
+  return session.user;
+}
