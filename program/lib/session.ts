@@ -85,3 +85,21 @@ export async function getCurrentUser() {
 
   return session.user;
 }
+
+
+export async function destroySession(): Promise<void> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+
+  if (token) {
+    const tokenHash = createHash("sha256")
+      .update(token)
+      .digest("hex");
+
+    await prisma.session.deleteMany({
+      where: { tokenHash },
+    });
+  }
+
+  cookieStore.delete(SESSION_COOKIE_NAME);
+}
