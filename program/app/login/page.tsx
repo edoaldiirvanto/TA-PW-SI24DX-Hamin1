@@ -147,7 +147,7 @@ export default function LoginPage() {
           </div>
 
           {/* FORM LOGIN */}
-          <form className="space-y-5">
+          <form onSubmit={handleLogin} className="space-y-5">
             <div className="min-w-0">
               <label
                 htmlFor="identity"
