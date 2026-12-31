@@ -15,7 +15,7 @@ export default function LoginPage() {
   const [pesanError, setPesanError] = useState("");
   const [loading, setLoading] = useState(false);
 
-    const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     setPesanError("");
