@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 const menuNavigasi = [
   { href: "/dashboard", icon: "▦", label: "Dashboard" },
@@ -12,14 +12,13 @@ const menuNavigasi = [
   { href: "/profil", icon: "👤", label: "Profil Saya" },
 ];
 
-const daftarLayanan = [
-  "Surat Keterangan Pindah",
-  "Surat Keterangan Domisili",
-  "Surat Keterangan Tidak Mampu",
-  "Surat Keterangan Usaha",
-  "Surat Keterangan Kelahiran",
-  "Surat Keterangan Kematian",
-];
+type Layanan = {
+  id: string;
+  nama: string;
+  deskripsi: string;
+  estimasi: string;
+  persyaratan: string;
+};
 
 function FormPengajuan() {
   const searchParams = useSearchParams();
@@ -30,11 +29,36 @@ function FormPengajuan() {
   const [nik, setNik] = useState("");
   const [telepon, setTelepon] = useState("");
   const [alamat, setAlamat] = useState("");
+  const [daftarLayanan, setDaftarLayanan] = useState<Layanan[]>([]);
   const [layanan, setLayanan] = useState(layananTerpilih);
   const [keperluan, setKeperluan] = useState("");
   const [dokumen, setDokumen] = useState<File[]>([]);
   const [pesanFile, setPesanFile] = useState("");
 
+  useEffect(() => {
+  async function ambilLayanan() {
+    try {
+      const response = await fetch("/api/layanan");
+      const hasil = await response.json();
+
+      if (response.ok && hasil.success) {
+        setDaftarLayanan(hasil.data);
+
+        const layanan = hasil.data.find(
+          (item: Layanan) => item.nama === layananTerpilih
+        );
+
+        if (layanan) {
+          setLayanan(layanan.id);
+        }
+      }
+    } catch (error) {
+      console.error("Gagal mengambil daftar layanan:", error);
+    }
+  }
+
+  ambilLayanan();
+}, [layananTerpilih]);
   const tutupSidebar = () => setSidebarTerbuka(false);
 
   function handleFileChange(files: FileList | null) {
@@ -422,8 +446,8 @@ function FormPengajuan() {
                   >
                     <option value="">Pilih jenis surat</option>
                     {daftarLayanan.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
+                      <option key={item.id} value={item.id}>
+                        {item.nama}
                       </option>
                     ))}
                   </select>
