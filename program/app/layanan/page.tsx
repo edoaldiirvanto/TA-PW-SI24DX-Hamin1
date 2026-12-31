@@ -247,9 +247,6 @@ export default function LayananPage() {
                     className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-bold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100"
                   >
                     Ajukan Surat
-                    <span className="transition group-hover:translate-x-1">
-                      →
-                    </span>
                   </Link>
                 </div>
               ))}
