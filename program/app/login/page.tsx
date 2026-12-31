@@ -157,11 +157,13 @@ export default function LoginPage() {
               </label>
 
               <input
-                id="identity"
-                type="text"
-                placeholder="Masukkan email atau NIK"
-                className="form-input w-full min-w-0"
-                autoComplete="username"
+              id="identity"
+              type="text"
+              placeholder="Masukkan email atau NIK"
+              className="form-input w-full min-w-0"
+              autoComplete="username"
+              value={identity}
+              onChange={(e) => setIdentity(e.target.value)}
               />
             </div>
 
