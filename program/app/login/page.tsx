@@ -218,12 +218,9 @@ export default function LoginPage() {
             </div>
 
             {pesanError && (
-              <p
-                className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600"
-                role="alert"
-              >
-                {pesanError}
-              </p>
+              <div className="alert alert-error" role="alert">
+                <span>{pesanError}</span>
+              </div>
             )}
             <button
               type="submit"
