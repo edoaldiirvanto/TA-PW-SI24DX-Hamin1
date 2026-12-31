@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 
 const menuNavigasi = [
@@ -34,6 +35,9 @@ function FormPengajuan() {
   const [keperluan, setKeperluan] = useState("");
   const [dokumen, setDokumen] = useState<File[]>([]);
   const [pesanFile, setPesanFile] = useState("");
+  const [sedangMengirim, setSedangMengirim] = useState(false);
+  const [pesanPengajuan, setPesanPengajuan] = useState("");
+  const router = useRouter();
 
   useEffect(() => {
   async function ambilLayanan() {
@@ -107,25 +111,57 @@ function FormPengajuan() {
   }
 
   setDokumen(daftarFile);
-}
+}async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  e.preventDefault();
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-
-    if (nik.length !== 16) {
-      alert("NIK harus terdiri dari 16 digit.");
-      return;
-    }
-
-    if (pesanFile) {
-      alert(pesanFile);
-      return;
-    }
-
-    alert(
-      "Formulir berhasil divalidasi. Pengiriman dan penyimpanan data ke server akan diaktifkan setelah backend selesai dibuat."
-    );
+  if (nik.length !== 16) {
+    alert("NIK harus terdiri dari 16 digit.");
+    return;
   }
+
+  if (!layanan) {
+    alert("Silakan pilih jenis surat.");
+    return;
+  }
+
+  if (pesanFile) {
+    alert(pesanFile);
+    return;
+  }
+
+  setSedangMengirim(true);
+  setPesanPengajuan("");
+
+  try {
+    const response = await fetch("/api/pengajuan", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        layananId: layanan,
+        keperluan: keperluan,
+      }),
+    });
+
+    const hasil = await response.json();
+
+    if (!response.ok || !hasil.success) {
+      setPesanPengajuan(
+        hasil.message || "Pengajuan gagal dikirim."
+      );
+      return;
+    }
+
+    alert("Pengajuan berhasil disimpan.");
+    router.push("/riwayat");
+  } catch (error) {
+    console.error("Gagal mengirim pengajuan:", error);
+    setPesanPengajuan("Terjadi kesalahan saat mengirim pengajuan.");
+  } finally {
+    setSedangMengirim(false);
+  }
+}
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-slate-50">
@@ -581,6 +617,11 @@ function FormPengajuan() {
             </div>
 
             {/* TOMBOL */}
+            {pesanPengajuan && (
+              <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
+              {pesanPengajuan}
+              </p>
+            )}
             <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row">
               <Link
                 href="/layanan"
@@ -591,10 +632,10 @@ function FormPengajuan() {
 
               <button
                 type="submit"
-                className="btn-primary flex w-full flex-1 items-center justify-center gap-2"
+                disabled={sedangMengirim}
+                className="btn-primary flex w-full flex-1 items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Kirim Pengajuan
-                <span>→</span>
+                {sedangMengirim ? "Mengirim Pengajuan..." : "Kirim Pengajuan"}
               </button>
             </div>
           </form>
