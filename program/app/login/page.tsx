@@ -125,9 +125,9 @@ export default function LoginPage() {
 
           <Link
             href="/"
-            className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-blue-600 sm:mb-10"
+            className="link link-hover mb-8 text-sm text-slate-500 sm:mb-10"
           >
-            <span>←</span> Kembali ke Beranda
+            ← Kembali ke Beranda
           </Link>
 
           {/* HEADER FORM */}
