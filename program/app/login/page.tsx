@@ -125,7 +125,7 @@ export default function LoginPage() {
 
           <Link
             href="/"
-            className="link link-hover mb-8 text-sm text-slate-500 sm:mb-10"
+            className="daisy-link daisy-link-hover mb-8 text-sm text-slate-500 sm:mb-10"
           >
             ← Kembali ke Beranda
           </Link>
@@ -160,7 +160,7 @@ export default function LoginPage() {
               id="identity"
               type="text"
               placeholder="Masukkan email atau NIK"
-              className="input input-bordered w-full"
+              className="daisy-input daisy-input-bordered w-full"
               autoComplete="username"
               value={identity}
               onChange={(e) => setIdentity(e.target.value)}
@@ -176,7 +176,7 @@ export default function LoginPage() {
                   Password
                 </label>
 
-                <button type="button" className="link link-primary text-xs">
+                <button type="button" className="daisy-link daisy-link-primary text-xs">
                   Lupa password?
                 </button>
               </div>
@@ -186,7 +186,7 @@ export default function LoginPage() {
                 id="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Masukkan password"
-                className="input input-bordered w-full pr-24"
+                className="daisy-input daisy-input-bordered w-full pr-24"
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -195,7 +195,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="btn btn-ghost btn-xs absolute right-2 top-1/2 -translate-y-1/2"
+                  className="daisy-btn daisy-btn-ghost daisy-btn-xs absolute right-2 top-1/2 -translate-y-1/2"
                 >
                   {showPassword ? "Sembunyikan" : "Lihat"}
                 </button>
@@ -206,7 +206,7 @@ export default function LoginPage() {
               <input
                 id="remember"
                 type="checkbox"
-                className="checkbox checkbox-primary"
+                className="daisy-checkbox daisy-checkbox-primary"
               />
 
               <label
@@ -218,14 +218,14 @@ export default function LoginPage() {
             </div>
 
             {pesanError && (
-              <div className="alert alert-error" role="alert">
+              <div className="daisy-alert daisy-alert-error">
                 <span>{pesanError}</span>
               </div>
             )}
             <button
               type="submit"
               disabled={loading}
-              className="btn btn-primary w-full"
+              className="daisy-btn daisy-btn-primary w-full"
             >
               {loading ? "Memproses..." : "Masuk ke Akun →"}
             </button>
@@ -245,7 +245,7 @@ export default function LoginPage() {
           {/* REGISTER */}
           <Link
             href="/register"
-            className="btn btn-outline w-full"
+            className="daisy-btn daisy-btn-outline w-full"
           >
             Daftar Akun
           </Link>
