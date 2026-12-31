@@ -66,7 +66,7 @@ export default function LayananPage() {
             aria-label="Tutup sidebar"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xl text-slate-500 transition hover:bg-slate-100 lg:hidden"
           >
-            ×
+            Tutup
           </button>
         </div>
 
