@@ -50,7 +50,7 @@ export default function LayananPage() {
             className="flex min-w-0 items-center gap-3"
           >
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-xl text-white">
-              🏛️
+              E
             </div>
             <div className="min-w-0">
               <h1 className="font-extrabold text-slate-900">E-SURAT DESA</h1>
