@@ -231,7 +231,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl bg-blue-600 py-3.5 font-bold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-700 sm:py-4"
+              className="btn btn-primary w-full"
             >
               {loading ? "Memproses..." : "Masuk ke Akun →"}
             </button>
