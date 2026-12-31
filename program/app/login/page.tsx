@@ -206,7 +206,7 @@ export default function LoginPage() {
               <input
                 id="remember"
                 type="checkbox"
-                className="h-4 w-4 shrink-0 rounded accent-blue-600"
+                className="checkbox checkbox-primary"
               />
 
               <label
