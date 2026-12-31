@@ -195,7 +195,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 transition hover:text-blue-600"
+                  className="btn btn-ghost btn-xs absolute right-2 top-1/2 -translate-y-1/2"
                 >
                   {showPassword ? "Sembunyikan" : "Lihat"}
                 </button>
