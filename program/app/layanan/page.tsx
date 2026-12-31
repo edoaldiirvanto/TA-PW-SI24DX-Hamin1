@@ -31,6 +31,7 @@ const menuNavigasi = [
 
 export default function LayananPage() {
   const [sidebarTerbuka, setSidebarTerbuka] = useState(false);
+  const [layanan, setLayanan] = useState<Layanan[]>([]);
 
   const tutupSidebar = () => setSidebarTerbuka(false);
 
