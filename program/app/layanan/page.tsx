@@ -2,58 +2,31 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-const layanan = [
-  {
-    nomor: "01",
-    nama: "Surat Keterangan Pindah",
-    deskripsi: "Surat pengantar keterangan perpindahan penduduk dari desa ke wilayah tujuan.",
-    icon: "🏠",
-    estimasi: "1–2 Hari Kerja",
-  },
-  {
-    nomor: "02",
-    nama: "Surat Keterangan Domisili",
-    deskripsi: "Surat keterangan resmi yang menerangkan tempat tinggal seseorang.",
-    icon: "📍",
-    estimasi: "1 Hari Kerja",
-  },
-  {
-    nomor: "03",
-    nama: "Surat Keterangan Tidak Mampu",
-    deskripsi: "Surat keterangan kondisi ekonomi untuk keperluan administrasi tertentu.",
-    icon: "📄",
-    estimasi: "1–2 Hari Kerja",
-  },
-  {
-    nomor: "04",
-    nama: "Surat Keterangan Usaha",
-    deskripsi: "Surat keterangan yang menerangkan bahwa warga memiliki kegiatan usaha.",
-    icon: "🏪",
-    estimasi: "1–2 Hari Kerja",
-  },
-  {
-    nomor: "05",
-    nama: "Surat Keterangan Kelahiran",
-    deskripsi: "Surat keterangan mengenai peristiwa kelahiran untuk keperluan administrasi.",
-    icon: "👶",
-    estimasi: "1–2 Hari Kerja",
-  },
-  {
-    nomor: "06",
-    nama: "Surat Keterangan Kematian",
-    deskripsi: "Surat keterangan mengenai peristiwa kematian penduduk.",
-    icon: "🕊️",
-    estimasi: "1–2 Hari Kerja",
-  },
-];
+type Layanan = {
+  id: string;
+  nama: string;
+  deskripsi: string;
+  estimasi: string;
+  persyaratan: string;
+};
 
+function getIconLayanan(nama: string) {
+  if (nama.includes("Pindah")) return;
+  if (nama.includes("Domisili")) return;
+  if (nama.includes("Tidak Mampu")) return;
+  if (nama.includes("Usaha")) return;
+  if (nama.includes("Kelahiran")) return;
+  if (nama.includes("Kematian")) return;
+
+  return;
+}
 const menuNavigasi = [
-  { href: "/dashboard", icon: "▦", label: "Dashboard" },
-  { href: "/layanan", icon: "📋", label: "Ajukan Surat" },
-  { href: "/riwayat", icon: "🕘", label: "Riwayat Pengajuan" },
-  { href: "/profil", icon: "👤", label: "Profil Saya" },
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/layanan", label: "Ajukan Surat" },
+  { href: "/riwayat", label: "Riwayat Pengajuan" },
+  { href: "/profil", label: "Profil Saya" },
 ];
 
 export default function LayananPage() {
@@ -123,7 +96,6 @@ export default function LayananPage() {
                     : "font-semibold text-slate-600 hover:bg-slate-50 hover:text-blue-600"
                 }`}
               >
-                <span className="shrink-0">{item.icon}</span>
                 <span className="truncate">{item.label}</span>
               </Link>
             ))}
