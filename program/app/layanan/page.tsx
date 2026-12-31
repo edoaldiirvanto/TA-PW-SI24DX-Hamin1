@@ -133,7 +133,7 @@ export default function LayananPage() {
                 aria-expanded={sidebarTerbuka}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-xl text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 lg:hidden"
               >
-                ☰
+                Menu
               </button>
 
               <div className="min-w-0">
