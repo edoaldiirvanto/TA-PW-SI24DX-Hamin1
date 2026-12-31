@@ -235,7 +235,7 @@ export default function LayananPage() {
                       Estimasi proses
                     </p>
                     <div className="mt-1 flex items-center gap-2">
-                      <span className="text-blue-600">◷</span>
+                      <span className="text-blue-600"></span>
                       <p className="text-sm font-bold text-slate-700">
                         {item.estimasi}
                       </p>
