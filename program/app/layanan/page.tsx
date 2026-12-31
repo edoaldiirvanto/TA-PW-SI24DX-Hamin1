@@ -101,7 +101,6 @@ export default function LayananPage() {
             onClick={tutupSidebar}
             className="flex items-center gap-3 rounded-xl px-4 py-3 font-semibold text-red-500 transition hover:bg-red-50"
           >
-            <span>↪</span>
             Keluar
           </Link>
         </div>
