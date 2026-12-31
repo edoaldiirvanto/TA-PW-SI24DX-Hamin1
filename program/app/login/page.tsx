@@ -251,9 +251,9 @@ export default function LoginPage() {
           {/* REGISTER */}
           <Link
             href="/register"
-            className="flex w-full items-center justify-center rounded-xl border border-slate-200 px-4 py-3.5 text-center text-sm font-bold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600"
+            className="btn btn-outline w-full"
           >
-            Daftar Akun Masyarakat
+            Daftar Akun
           </Link>
 
           <p className="mt-7 text-center text-xs leading-6 text-slate-400">
