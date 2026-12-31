@@ -259,10 +259,7 @@ export default function LayananPage() {
           {/* INFORMASI PERSYARATAN */}
           <section className="mt-8 rounded-2xl border border-blue-100 bg-blue-50 p-5 sm:mt-10 sm:p-6">
             <div className="flex items-start gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-xl">
-                ℹ️
-              </div>
-
+              
               <div className="min-w-0">
                 <h3 className="font-extrabold text-blue-900">
                   Informasi Persyaratan
