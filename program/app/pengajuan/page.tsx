@@ -40,7 +40,7 @@ function FormPengajuan() {
   const [pesanPengajuan, setPesanPengajuan] = useState("");
   const router = useRouter();
 
-  useEffect(() => {
+ useEffect(() => {
   async function ambilLayanan() {
     try {
       const response = await axios.get("/api/layanan");
@@ -62,8 +62,27 @@ function FormPengajuan() {
     }
   }
 
+  async function ambilProfil() {
+    try {
+      const response = await axios.get("/api/masyarakat/profil");
+
+      if (response.data.success) {
+        const profil = response.data.data;
+
+        setNama(profil.nama);
+        setNik(profil.nik);
+        setTelepon(profil.telepon);
+        setAlamat(profil.alamat);
+      }
+    } catch (error) {
+      console.error("Gagal mengambil profil masyarakat:", error);
+    }
+  }
+
   ambilLayanan();
+  ambilProfil();
 }, [layananTerpilih]);
+
   const tutupSidebar = () => setSidebarTerbuka(false);
 
   function handleFileChange(files: FileList | null) {
@@ -437,7 +456,7 @@ async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
                     id="nama"
                     required
                     value={nama}
-                    onChange={(e) => setNama(e.target.value)}
+                    readOnly  
                     placeholder="Masukkan nama lengkap"
                     autoComplete="name"
                     className="form-input w-full min-w-0"
@@ -454,14 +473,12 @@ async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
                   <input
                     id="nik"
                     required
+                    readOnly
                     type="text"
                     inputMode="numeric"
                     maxLength={16}
                     minLength={16}
                     value={nik}
-                    onChange={(e) =>
-                      setNik(e.target.value.replace(/\D/g, "").slice(0, 16))
-                    }
                     placeholder="Masukkan 16 digit NIK"
                     className="form-input w-full min-w-0"
                   />
@@ -480,9 +497,9 @@ async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
                   <input
                     id="telepon"
                     required
+                    readOnly
                     type="tel"
                     value={telepon}
-                    onChange={(e) => setTelepon(e.target.value)}
                     placeholder="Contoh: 08xxxxxxxxxx"
                     autoComplete="tel"
                     className="form-input w-full min-w-0"
@@ -499,9 +516,9 @@ async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
                   <textarea
                     id="alamat"
                     required
+                    readOnly
                     rows={3}
                     value={alamat}
-                    onChange={(e) => setAlamat(e.target.value)}
                     placeholder="Masukkan alamat tempat tinggal"
                     autoComplete="street-address"
                     className="form-input w-full min-w-0 resize-y"
