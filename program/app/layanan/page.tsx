@@ -182,10 +182,10 @@ export default function LayananPage() {
 
               <div className="mt-6 flex flex-wrap gap-3 text-xs font-semibold text-blue-100 sm:text-sm">
                 <span className="rounded-lg bg-white/10 px-3 py-2">
-                  📋 6 Jenis Layanan
+                  6 Jenis Layanan
                 </span>
                 <span className="rounded-lg bg-white/10 px-3 py-2">
-                  💻 Pengajuan Online
+                  Pengajuan Online
                 </span>
               </div>
             </div>
