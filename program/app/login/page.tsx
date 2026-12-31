@@ -160,7 +160,7 @@ export default function LoginPage() {
               id="identity"
               type="text"
               placeholder="Masukkan email atau NIK"
-              className="form-input w-full min-w-0"
+              className="input input-bordered w-full"
               autoComplete="username"
               value={identity}
               onChange={(e) => setIdentity(e.target.value)}
@@ -186,7 +186,7 @@ export default function LoginPage() {
                 id="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Masukkan password"
-                className="form-input w-full min-w-0 pr-24"
+                className="input input-bordered w-full pr-24"
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
