@@ -23,6 +23,23 @@ export default function LayananPage() {
   const [sidebarTerbuka, setSidebarTerbuka] = useState(false);
   const [layanan, setLayanan] = useState<Layanan[]>([]);
 
+    useEffect(() => {
+    async function ambilLayanan() {
+      try {
+        const response = await fetch("/api/layanan");
+        const hasil = await response.json();
+
+        if (response.ok && hasil.success) {
+          setLayanan(hasil.data);
+        }
+      } catch (error) {
+        console.error("Gagal mengambil daftar layanan:", error);
+      }
+    }
+
+    ambilLayanan();
+  }, []);
+
   const tutupSidebar = () => setSidebarTerbuka(false);
 
   return (
