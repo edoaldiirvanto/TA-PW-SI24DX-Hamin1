@@ -176,10 +176,7 @@ export default function LoginPage() {
                   Password
                 </label>
 
-                <button
-                  type="button"
-                  className="shrink-0 text-xs font-semibold text-blue-600 transition hover:text-blue-700"
-                >
+                <button type="button" className="link link-primary text-xs">
                   Lupa password?
                 </button>
               </div>
