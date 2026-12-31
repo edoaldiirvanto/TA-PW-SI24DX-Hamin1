@@ -12,16 +12,6 @@ type Layanan = {
   persyaratan: string;
 };
 
-function getIconLayanan(nama: string) {
-  if (nama.includes("Pindah")) return;
-  if (nama.includes("Domisili")) return;
-  if (nama.includes("Tidak Mampu")) return;
-  if (nama.includes("Usaha")) return;
-  if (nama.includes("Kelahiran")) return;
-  if (nama.includes("Kematian")) return;
-
-  return;
-}
 const menuNavigasi = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/layanan", label: "Ajukan Surat" },
