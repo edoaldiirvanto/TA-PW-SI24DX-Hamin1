@@ -2,15 +2,16 @@
 "use client";
 
 import Link from "next/link";
+import axios from "axios";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 
 const menuNavigasi = [
-  { href: "/dashboard", icon: "▦", label: "Dashboard" },
-  { href: "/layanan", icon: "📋", label: "Ajukan Surat" },
-  { href: "/riwayat", icon: "🕘", label: "Riwayat Pengajuan" },
-  { href: "/profil", icon: "👤", label: "Profil Saya" },
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/layanan", label: "Ajukan Surat" },
+  { href: "/riwayat", label: "Riwayat Pengajuan" },
+  { href: "/profil", label: "Profil Saya" },
 ];
 
 type Layanan = {
@@ -42,10 +43,10 @@ function FormPengajuan() {
   useEffect(() => {
   async function ambilLayanan() {
     try {
-      const response = await fetch("/api/layanan");
-      const hasil = await response.json();
+      const response = await axios.get("/api/layanan");
+      const hasil = response.data;
 
-      if (response.ok && hasil.success) {
+      if (hasil.success) {
         setDaftarLayanan(hasil.data);
 
         const layanan = hasil.data.find(
@@ -111,7 +112,8 @@ function FormPengajuan() {
   }
 
   setDokumen(daftarFile);
-}async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+}
+async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
   e.preventDefault();
 
   if (nik.length !== 16) {
@@ -133,31 +135,86 @@ function FormPengajuan() {
   setPesanPengajuan("");
 
   try {
-    const response = await fetch("/api/pengajuan", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        layananId: layanan,
-        keperluan: keperluan,
-      }),
+    const response = await axios.post("/api/pengajuan", {
+      layananId: layanan,
+      keperluan: keperluan,
     });
 
-    const hasil = await response.json();
+    const hasil = response.data;
 
-    if (!response.ok || !hasil.success) {
+    if (!hasil.success) {
       setPesanPengajuan(
         hasil.message || "Pengajuan gagal dikirim."
       );
       return;
     }
 
-    alert("Pengajuan berhasil disimpan.");
+    const pengajuanId = hasil.data.id;
+
+    for (const file of dokumen) {
+      try {
+        // Meminta URL upload dokumen
+        const responseUpload = await axios.post(
+          `/api/pengajuan/${pengajuanId}/dokumen`,
+          {
+            namaAsli: file.name,
+            mimeType: file.type,
+            ukuran: file.size,
+          }
+        );
+
+        const dataUpload = responseUpload.data.data;
+
+        if (!responseUpload.data.success) {
+          throw new Error(responseUpload.data.message);
+        }
+
+        // Mengunggah file ke penyimpanan
+        await axios.put(dataUpload.uploadUrl, file, {
+          headers: {
+            "Content-Type": file.type,
+          },
+        });
+
+        // Mengonfirmasi dokumen ke database
+        const responseKonfirmasi = await axios.put(
+          `/api/pengajuan/${pengajuanId}/dokumen`,
+          {
+            objectKey: dataUpload.objectKey,
+            namaFile: dataUpload.namaFile,
+            namaAsli: file.name,
+            mimeType: file.type,
+            ukuran: file.size,
+          }
+        );
+
+        if (!responseKonfirmasi.data.success) {
+          throw new Error(responseKonfirmasi.data.message);
+        }
+      } catch (error) {
+        console.error(`Gagal mengunggah ${file.name}:`, error);
+
+        setPesanPengajuan(
+          `Pengajuan berhasil dibuat, tetapi dokumen ${file.name} gagal diunggah. Pengajuan sudah tersimpan. Silakan periksa riwayat pengajuan sebelum mencoba kembali.`
+        );
+
+        return;
+      }
+    }
+
+    alert("Pengajuan dan dokumen berhasil disimpan.");
     router.push("/riwayat");
   } catch (error) {
     console.error("Gagal mengirim pengajuan:", error);
-    setPesanPengajuan("Terjadi kesalahan saat mengirim pengajuan.");
+
+    if (axios.isAxiosError(error)) {
+      setPesanPengajuan(
+        error.response?.data?.message ||
+          "Terjadi kesalahan saat mengirim pengajuan."
+      );
+    } else {
+      setPesanPengajuan("Terjadi kesalahan saat mengirim pengajuan.");
+    }
   } finally {
     setSedangMengirim(false);
   }
@@ -225,7 +282,6 @@ function FormPengajuan() {
                     : "font-semibold text-slate-600 hover:bg-slate-50 hover:text-blue-600"
                 }`}
               >
-                <span className="shrink-0">{item.icon}</span>
                 <span className="truncate">{item.label}</span>
               </Link>
             ))}
@@ -608,10 +664,9 @@ function FormPengajuan() {
               <div className="flex items-start gap-3">
                 <span className="text-xl">ℹ️</span>
                 <p className="text-sm leading-6 text-blue-800">
-                  Pastikan informasi yang dimasukkan sudah benar. Formulir ini
-                  masih dalam tahap frontend dan belum menyimpan data ke
-                  database. Persyaratan dokumen akan disesuaikan dengan SOP
-                  desa yang digunakan.
+                  Pastikan informasi yang dimasukkan sudah benar sebelum mengirim
+                  pengajuan. Dokumen pendukung akan disimpan secara online dan
+                  dapat diperiksa melalui halaman riwayat pengajuan.
                 </p>
               </div>
             </div>
