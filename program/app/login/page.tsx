@@ -183,13 +183,13 @@ export default function LoginPage() {
 
               <div className="relative">
                 <input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                placeholder="Masukkan password"
-                className="daisy-input daisy-input-bordered w-full pr-24"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Masukkan password"
+                  className="daisy-input daisy-input-bordered w-full pr-24"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
               />
 
                 <button
