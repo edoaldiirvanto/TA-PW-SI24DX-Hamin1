@@ -80,6 +80,30 @@ export default function RiwayatPage() {
   const [sedangMemuatDetail, setSedangMemuatDetail] = useState(false);
 
   const router = useRouter();
+  const [namaMasyarakat, setNamaMasyarakat] = useState("Masyarakat");
+
+useEffect(() => {
+  const ambilProfil = async () => {
+    try {
+      const response = await axios.get("/api/masyarakat/profil");
+
+      if (response.data.success) {
+        setNamaMasyarakat(response.data.data.nama);
+      }
+    } catch (error) {
+      console.error("Gagal mengambil profil masyarakat:", error);
+    }
+  };
+
+  ambilProfil();
+}, []);
+
+  const inisialNama = namaMasyarakat
+  .split(" ")
+  .map((kata) => kata[0])
+  .join("")
+  .slice(0, 2)
+  .toUpperCase();
 
   const handleLogout = async () => {
     try {
@@ -91,6 +115,7 @@ export default function RiwayatPage() {
       alert("Logout gagal. Silakan coba lagi.");
     }
   };
+
 
 useEffect(() => {
   const ambilRiwayat = async () => {
@@ -285,11 +310,11 @@ useEffect(() => {
         <div className="shrink-0 border-t border-slate-100 p-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 font-extrabold text-blue-700">
-              JD
+              {inisialNama}
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-slate-800">
-                John Doe
+                {namaMasyarakat}
               </p>
               <p className="text-xs text-slate-400">Masyarakat</p>
             </div>
@@ -325,11 +350,11 @@ useEffect(() => {
 
             <div className="flex shrink-0 items-center gap-2 border-l border-slate-200 pl-3 sm:gap-3 sm:pl-4">
               <div className="hidden text-right sm:block">
-                <p className="text-sm font-bold text-slate-800">John Doe</p>
+                <p className="text-sm font-bold text-slate-800">{namaMasyarakat}</p>
                 <p className="text-xs text-slate-400">Masyarakat</p>
               </div>
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 font-extrabold text-blue-700">
-                JD
+                {inisialNama}
               </div>
             </div>
           </div>
