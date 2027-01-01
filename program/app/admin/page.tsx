@@ -1,36 +1,8 @@
+"use client";
 
 import Link from "next/link";
+import { useState } from "react";
 
-const statistik = [
-  {
-    label: "Total Permohonan",
-    angka: "128",
-    keterangan: "Seluruh pengajuan",
-    icon: "📁",
-    warna: "bg-blue-50 text-blue-700",
-  },
-  {
-    label: "Menunggu Verifikasi",
-    angka: "24",
-    keterangan: "Perlu diperiksa",
-    icon: "⏳",
-    warna: "bg-orange-50 text-orange-700",
-  },
-  {
-    label: "Sedang Diproses",
-    angka: "18",
-    keterangan: "Dalam pengerjaan",
-    icon: "⚙️",
-    warna: "bg-purple-50 text-purple-700",
-  },
-  {
-    label: "Selesai",
-    angka: "86",
-    keterangan: "Berhasil diterbitkan",
-    icon: "✅",
-    warna: "bg-green-50 text-green-700",
-  },
-];
 
 const permohonan = [
   {
@@ -68,6 +40,33 @@ const permohonan = [
 ];
 
 export default function AdminPage() {
+
+    const [statistik, setStatistik] = useState([
+    {
+      label: "Total Permohonan",
+      angka: 0,
+      keterangan: "Seluruh pengajuan",
+      warna: "bg-blue-50 text-blue-700",
+    },
+    {
+      label: "Menunggu Verifikasi",
+      angka: 0,
+      keterangan: "Perlu diperiksa",
+      warna: "bg-orange-50 text-orange-700",
+    },
+    {
+      label: "Sedang Diproses",
+      angka: 0,
+      keterangan: "Dalam pengerjaan",
+      warna: "bg-purple-50 text-purple-700",
+    },
+    {
+      label: "Selesai",
+      angka: 0,
+      keterangan: "Berhasil diterbitkan",
+      warna: "bg-green-50 text-green-700",
+    },
+  ]);
   return (
     <main className="min-h-screen bg-slate-100 md:flex">
       <aside className="w-full bg-slate-950 text-white md:min-h-screen md:w-64 md:shrink-0">
@@ -164,9 +163,6 @@ export default function AdminPage() {
                 className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
               >
                 <div className="flex items-center justify-between">
-                  <span className={`flex h-12 w-12 items-center justify-center rounded-xl text-2xl ${item.warna}`}>
-                    {item.icon}
-                  </span>
                   <span className="text-3xl font-extrabold text-slate-900">
                     {item.angka}
                   </span>
