@@ -368,10 +368,9 @@ export default function AdminPage() {
               Informasi Sistem
             </h3>
             <p className="mt-2 text-sm leading-6 text-blue-800">
-              Dashboard ini masih menggunakan data simulasi untuk tahap
-              pengembangan frontend. Selanjutnya data permohonan, statistik,
-              dan status pelayanan akan dihubungkan dengan database melalui
-              API backend.
+              Dashboard Admin sudah terhubung dengan API backend untuk
+              menampilkan statistik dan permohonan terbaru. Fitur lainnya
+              akan terus dikembangkan dan disempurnakan.
             </p>
           </div>
         </div>
