@@ -2,10 +2,11 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import api from "@/lib/api/axios";
 
 type Layanan = {
-  id: number;
+  id: string;
   nama: string;
   deskripsi: string;
   estimasi: string;
@@ -13,67 +14,20 @@ type Layanan = {
   aktif: boolean;
 };
 
-const dataAwal: Layanan[] = [
-  {
-    id: 1,
-    nama: "Surat Keterangan Pindah",
-    deskripsi: "Layanan administrasi perpindahan penduduk.",
-    estimasi: "1–2 Hari Kerja",
-    persyaratan: "Fotokopi KTP, Kartu Keluarga, dan surat pengantar RT.",
-    aktif: true,
-  },
-  {
-    id: 2,
-    nama: "Surat Keterangan Domisili",
-    deskripsi: "Keterangan resmi tempat tinggal masyarakat.",
-    estimasi: "1 Hari Kerja",
-    persyaratan: "Fotokopi KTP, Kartu Keluarga, dan surat pengantar RT.",
-    aktif: true,
-  },
-  {
-    id: 3,
-    nama: "Surat Keterangan Tidak Mampu",
-    deskripsi: "Keterangan kondisi ekonomi masyarakat.",
-    estimasi: "1–2 Hari Kerja",
-    persyaratan: "Fotokopi KTP, Kartu Keluarga, dan surat pengantar RT.",
-    aktif: true,
-  },
-  {
-    id: 4,
-    nama: "Surat Keterangan Usaha",
-    deskripsi: "Keterangan kepemilikan kegiatan usaha.",
-    estimasi: "1–2 Hari Kerja",
-    persyaratan: "Fotokopi KTP, Kartu Keluarga, dan keterangan usaha.",
-    aktif: true,
-  },
-  {
-    id: 5,
-    nama: "Surat Keterangan Kelahiran",
-    deskripsi: "Keterangan peristiwa kelahiran.",
-    estimasi: "1–2 Hari Kerja",
-    persyaratan: "Fotokopi KTP orang tua dan surat keterangan kelahiran.",
-    aktif: true,
-  },
-  {
-    id: 6,
-    nama: "Surat Keterangan Kematian",
-    deskripsi: "Keterangan peristiwa kematian penduduk.",
-    estimasi: "1–2 Hari Kerja",
-    persyaratan: "Fotokopi KTP, Kartu Keluarga, dan surat keterangan kematian.",
-    aktif: true,
-  },
-];
+
 
 const menuAdmin = [
-  { href: "/admin", label: "Dashboard", icon: "📊" },
-  { href: "/admin/permohonan", label: "Data Permohonan", icon: "📋" },
-  { href: "/admin/masyarakat", label: "Data Masyarakat", icon: "👥" },
-  { href: "/admin/layanan", label: "Kelola Layanan", icon: "📄" },
-  { href: "/admin/laporan", label: "Laporan", icon: "📈" },
+  { href: "/admin", label: "Dashboard"},
+  { href: "/admin/permohonan", label: "Data Permohonan"},
+  { href: "/admin/masyarakat", label: "Data Masyarakat"},
+  { href: "/admin/layanan", label: "Kelola Layanan"},
+  { href: "/admin/laporan", label: "Laporan"},
 ];
 
 export default function KelolaLayananPage() {
-  const [layanan, setLayanan] = useState(dataAwal);
+  const [layanan, setLayanan] = useState<Layanan[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [detail, setDetail] = useState<Layanan | null>(null);
   const [edit, setEdit] = useState<Layanan | null>(null);
   const [pesan, setPesan] = useState("");
@@ -95,6 +49,23 @@ export default function KelolaLayananPage() {
       return cocokPencarian && cocokStatus;
     });
   }, [layanan, pencarian, filterStatus]);
+
+  useEffect(() => {
+  const getLayanan = async () => {
+    try {
+      const response = await api.get("/admin/layanan");
+
+      setLayanan(response.data.data);
+    } catch (error) {
+      console.error("Get admin layanan error:", error);
+      setError("Gagal memuat data layanan.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  getLayanan();
+}, []);
 
   const totalAktif = layanan.filter((item) => item.aktif).length;
   const totalNonaktif = layanan.filter((item) => !item.aktif).length;
@@ -176,7 +147,6 @@ export default function KelolaLayananPage() {
                   : "text-slate-300 hover:bg-slate-800 hover:text-white"
               }`}
             >
-              <span>{menu.icon}</span>
               {menu.label}
             </Link>
           ))}
