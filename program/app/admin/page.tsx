@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import api from "@/lib/api/axios";
+
 
 
 const permohonan = [
@@ -67,6 +69,40 @@ export default function AdminPage() {
       warna: "bg-green-50 text-green-700",
     },
   ]);
+
+    useEffect(() => {
+    const getStatistik = async () => {
+      try {
+        const response = await api.get("/admin/statistik");
+
+        setStatistik((data) =>
+          data.map((item) => {
+            if (item.label === "Total Permohonan") {
+              return { ...item, angka: response.data.data.totalPengajuan };
+            }
+
+            if (item.label === "Menunggu Verifikasi") {
+              return { ...item, angka: response.data.data.menunggu };
+            }
+
+            if (item.label === "Sedang Diproses") {
+              return { ...item, angka: response.data.data.diproses };
+            }
+
+            if (item.label === "Selesai") {
+              return { ...item, angka: response.data.data.selesai };
+            }
+
+            return item;
+          }),
+        );
+      } catch (error) {
+        console.error("Get statistik admin error:", error);
+      }
+    };
+
+    getStatistik();
+  }, []);
   return (
     <main className="min-h-screen bg-slate-100 md:flex">
       <aside className="w-full bg-slate-950 text-white md:min-h-screen md:w-64 md:shrink-0">
