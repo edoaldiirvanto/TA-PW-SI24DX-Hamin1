@@ -5,25 +5,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import api from "@/lib/api/axios";
 
-type DataLaporan = {
-  tahun: number;
-  totalPengajuan: number;
-  rekapStatus: {
-    MENUNGGU: number;
-    DIPROSES: number;
-    SELESAI: number;
-    PERLU_REVISI: number;
-  };
-  rekapBulanan: {
-    bulan: number;
-    total: number;
-  }[];
-  rekapLayanan: {
-    namaLayanan: string;
-    total: number;
-  }[];
-};
-
   type DataTahunan = {
     total: number;
     selesai: number;
