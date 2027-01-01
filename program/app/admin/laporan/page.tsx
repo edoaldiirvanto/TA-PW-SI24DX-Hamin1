@@ -225,21 +225,24 @@ export default function AdminLaporanPage() {
           </ul>
         </nav>
 
-        <div className="border-t border-slate-800 p-4">
+        <div className="border-t border-base-300 p-4">
+        <div className="flex flex-col gap-2">
           <Link
             href="/"
-            className="daisy-btn daisy-btn-ghost w-full justify-start text-slate-700 hover:bg-base-300 hover:text-slate-900"
+            className="daisy-btn daisy-btn-ghost h-11 min-h-11 w-full justify-center text-slate-700 hover:bg-base-300 hover:text-slate-900"
           >
-            ← Kembali ke Beranda
+            Kembali ke Beranda
           </Link>
+
           <button
             type="button"
             onClick={handleLogout}
-            className="daisy-btn daisy-btn-error daisy-btn-outline mt-2 w-full"
+            className="daisy-btn daisy-btn-error daisy-btn-outline h-11 min-h-11 w-full"
           >
             Keluar
           </button>
         </div>
+      </div>
       </aside>
 
       {/* KONTEN */}
