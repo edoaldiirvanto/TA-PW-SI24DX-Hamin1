@@ -31,6 +31,13 @@ const warnaStatus: Record<StatusPermohonan, string> = {
   PERLU_REVISI: "bg-red-100 text-red-700",
 };
 
+function namaStatus(status: StatusPermohonan) {
+  if (status === "MENUNGGU") return "Menunggu";
+  if (status === "DIPROSES") return "Diproses";
+  if (status === "SELESAI") return "Selesai";
+  return "Perlu Revisi";
+}
+
 const menuAdmin = [
   { href: "/admin", label: "Dashboard"},
   { href: "/admin/permohonan", label: "Data Permohonan"},
@@ -288,7 +295,7 @@ export default function PermohonanAdminPage() {
 
               return (
                 <button
-                  key={item.status}
+                  key={(item.status)}
                   type="button"
                   onClick={() => setFilterStatus(item.status)}
                   className={`rounded-2xl border p-4 text-left transition sm:p-5 ${
@@ -389,7 +396,7 @@ export default function PermohonanAdminPage() {
                         <span
                           className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold ${warnaStatus[item.status]}`}
                         >
-                          {item.status}
+                          {namaStatus(item.status)}
                         </span>
                       </td>
 
@@ -509,7 +516,7 @@ export default function PermohonanAdminPage() {
                 <span
                   className={`mt-2 inline-flex rounded-full px-3 py-1.5 text-xs font-bold ${warnaStatus[detail.status]}`}
                 >
-                  {detail.status}
+                 {namaStatus(detail.status)}
                 </span>
               </div>
 
