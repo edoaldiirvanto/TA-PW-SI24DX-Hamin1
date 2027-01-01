@@ -350,6 +350,29 @@ export default function PermohonanAdminPage() {
                 </select>
               </div>
             </div>
+            {loading && (
+              <p className="px-5 py-3 text-sm text-slate-500">
+                Memuat data permohonan...
+              </p>
+            )}
+
+            {error && (
+              <p className="px-5 py-3 text-sm text-red-600">
+                {error}
+              </p>
+            )}
+
+            {loading && (
+            <p className="px-5 py-3 text-sm text-slate-500">
+              Memuat data permohonan...
+            </p>
+          )}
+
+          {error && (
+            <p className="px-5 py-3 text-sm text-red-600">
+              {error}
+            </p>
+          )}
 
             {/* TABLE */}
             <div className="overflow-x-auto">
@@ -412,7 +435,7 @@ export default function PermohonanAdminPage() {
                     </tr>
                   ))}
 
-                  {hasilFilter.length === 0 && (
+                  {!loading && !error && hasilFilter.length === 0 && (
                     <tr>
                       <td
                         colSpan={6}
