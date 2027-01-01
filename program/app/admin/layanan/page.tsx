@@ -537,10 +537,9 @@ async function simpanLayananBaru(e: React.FormEvent<HTMLFormElement>) {
                   Informasi Pengelolaan Layanan
                 </p>
                 <p className="mt-1 text-sm leading-6 text-blue-800">
-                  Perubahan informasi dan status layanan saat ini masih
-                  menggunakan simulasi frontend. Persyaratan dan SOP perlu
-                  disesuaikan dengan ketentuan desa yang menjadi lokasi
-                  penerapan sistem.
+                  Informasi dan status layanan dikelola melalui sistem dan
+                  disimpan ke database. Pastikan persyaratan dan SOP layanan
+                  disesuaikan dengan ketentuan administrasi desa.
                 </p>
               </div>
             </div>
