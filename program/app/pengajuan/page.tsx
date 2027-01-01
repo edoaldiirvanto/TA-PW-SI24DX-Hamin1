@@ -84,6 +84,11 @@ function FormPengajuan() {
 }, [layananTerpilih]);
 
   const tutupSidebar = () => setSidebarTerbuka(false);
+  const bagianNama = nama.trim().split(/\s+/);
+  const inisialNama =
+  bagianNama.length > 1
+    ? `${bagianNama[0][0]}${bagianNama[1][0]}`.toUpperCase()
+    : nama.slice(0, 2).toUpperCase();
 
   function handleFileChange(files: FileList | null) {
   setPesanFile("");
@@ -323,11 +328,11 @@ async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         <div className="shrink-0 border-t border-slate-100 p-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 font-extrabold text-blue-700">
-              JD
+              {inisialNama || "..."}
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-slate-800">
-                John Doe
+                {nama || "Memuat profil..."}
               </p>
               <p className="text-xs text-slate-400">Masyarakat</p>
             </div>
