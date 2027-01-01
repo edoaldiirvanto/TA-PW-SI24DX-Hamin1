@@ -55,6 +55,8 @@ const menuAdmin = [
 export default function AdminLaporanPage() {
   const [selectedYear, setSelectedYear] = useState("2027");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const [data, setData] = useState<DataTahunan>({
     total: 0,
@@ -68,6 +70,8 @@ export default function AdminLaporanPage() {
 
   useEffect(() => {
   const getLaporan = async () => {
+    setLoading(true);
+    setError("");
     try {
       const response = await api.get("/admin/laporan", {
         params: {
@@ -94,8 +98,11 @@ export default function AdminLaporanPage() {
         ),
       });
     } catch (error) {
-      console.error("Get admin laporan error:", error);
-    }
+        console.error("Get admin laporan error:", error);
+        setError("Gagal memuat data laporan.");
+      } finally {
+        setLoading(false);
+      }
   };
 
   getLaporan();
@@ -302,6 +309,18 @@ export default function AdminLaporanPage() {
               Data Aktual
             </span>
           </div>
+
+          {loading && (
+            <p className="text-sm text-slate-500">
+              Memuat data laporan...
+            </p>
+          )}
+
+          {error && (
+            <p className="text-sm text-red-600">
+              {error}
+            </p>
+          )}
 
           {/* STATISTIK */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
