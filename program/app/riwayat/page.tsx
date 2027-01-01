@@ -2,48 +2,98 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import axios from "axios";
+import { useEffect, useState } from "react";
 
-const riwayat = [
-  {
-    nomor: "SR-2026-001",
-    layanan: "Surat Keterangan Domisili",
-    tanggal: "10 Desember 2026",
-    status: "Selesai",
-    warna: "bg-green-100 text-green-700",
-    keterangan: "Surat telah selesai diproses oleh admin desa.",
-  },
-  {
-    nomor: "SR-2026-002",
-    layanan: "Surat Keterangan Usaha",
-    tanggal: "12 Desember 2026",
-    status: "Diproses",
-    warna: "bg-blue-100 text-blue-700",
-    keterangan: "Permohonan sedang diperiksa oleh admin desa.",
-  },
-  {
-    nomor: "SR-2026-003",
-    layanan: "Surat Keterangan Pindah",
-    tanggal: "15 Desember 2026",
-    status: "Perlu Revisi",
-    warna: "bg-orange-100 text-orange-700",
-    keterangan: "Mohon periksa kembali dokumen persyaratan yang diunggah.",
-  },
-];
+type RiwayatItem = {
+  id: string;
+  nomor: string;
+  layanan: string;
+  tanggal: string;
+  status: string;
+  warna: string;
+  keterangan: string;
+};
+
+type PengajuanApi = {
+  id: string;
+  nomor: string;
+  keperluan: string;
+  status: "MENUNGGU" | "DIPROSES" | "SELESAI" | "PERLU_REVISI";
+  catatan: string | null;
+  createdAt: string;
+  updatedAt: string;
+  layanan: {
+    nama: string;
+    estimasi: string;
+  };
+};
 
 const menuNavigasi = [
-  { href: "/dashboard", icon: "▦", label: "Dashboard" },
-  { href: "/layanan", icon: "📋", label: "Ajukan Surat" },
-  { href: "/riwayat", icon: "🕘", label: "Riwayat Pengajuan" },
-  { href: "/profil", icon: "👤", label: "Profil Saya" },
+  { href: "/dashboard",label: "Dashboard" },
+  { href: "/layanan",label: "Ajukan Surat" },
+  { href: "/riwayat",label: "Riwayat Pengajuan" },
+  { href: "/profil",label: "Profil Saya" },
 ];
 
 export default function RiwayatPage() {
   const [sidebarTerbuka, setSidebarTerbuka] = useState(false);
   const [kataKunci, setKataKunci] = useState("");
   const [filterStatus, setFilterStatus] = useState("Semua");
+  const [riwayat, setRiwayat] = useState<RiwayatItem[]>([]);
   const [pengajuanTerpilih, setPengajuanTerpilih] =
-    useState<(typeof riwayat)[number] | null>(null);
+  useState<RiwayatItem | null>(null);
+const [sedangMemuat, setSedangMemuat] = useState(true);
+const [pesanError, setPesanError] = useState("");
+
+useEffect(() => {
+  const ambilRiwayat = async () => {
+    try {
+      const response = await axios.get("/api/pengajuan");
+
+      const data: PengajuanApi[] = response.data.data;
+
+      const hasil = data.map((item) => {
+        let status = "Menunggu";
+        let warna = "bg-yellow-100 text-yellow-700";
+
+        if (item.status === "DIPROSES") {
+          status = "Diproses";
+          warna = "bg-blue-100 text-blue-700";
+        } else if (item.status === "SELESAI") {
+          status = "Selesai";
+          warna = "bg-green-100 text-green-700";
+        } else if (item.status === "PERLU_REVISI") {
+          status = "Perlu Revisi";
+          warna = "bg-orange-100 text-orange-700";
+        }
+
+        return {
+          id: item.id,
+          nomor: item.nomor,
+          layanan: item.layanan.nama,
+          tanggal: new Date(item.createdAt).toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          }),
+          status,
+          warna,
+          keterangan: item.catatan || item.keperluan,
+        };
+      });
+
+      setRiwayat(hasil);
+    } catch (error) {
+      console.error("Gagal mengambil riwayat pengajuan:", error);
+      setPesanError("Riwayat pengajuan gagal dimuat.");
+    } finally {
+      setSedangMemuat(false);
+    }
+  };
+
+  ambilRiwayat();
+}, []);
 
   const tutupSidebar = () => setSidebarTerbuka(false);
 
@@ -131,7 +181,6 @@ export default function RiwayatPage() {
                     : "font-semibold text-slate-600 hover:bg-slate-50 hover:text-blue-600"
                 }`}
               >
-                <span className="shrink-0">{item.icon}</span>
                 <span className="truncate">{item.label}</span>
               </Link>
             ))}
@@ -344,6 +393,7 @@ export default function RiwayatPage() {
                   className="form-input w-full sm:w-52"
                 >
                   <option value="Semua">Semua Status</option>
+                  <option value="Menunggu">Menunggu</option>
                   <option value="Diproses">Diproses</option>
                   <option value="Selesai">Selesai</option>
                   <option value="Perlu Revisi">Perlu Revisi</option>
