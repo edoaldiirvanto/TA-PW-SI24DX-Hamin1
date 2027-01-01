@@ -17,11 +17,11 @@ type Masyarakat = {
 };
 
 const menuAdmin = [
-  { href: "/admin", label: "Dashboard", icon: "📊" },
-  { href: "/admin/permohonan", label: "Data Permohonan", icon: "📋" },
-  { href: "/admin/masyarakat", label: "Data Masyarakat", icon: "👥" },
-  { href: "/admin/layanan", label: "Kelola Layanan", icon: "📄" },
-  { href: "/admin/laporan", label: "Laporan", icon: "📈" },
+  { href: "/admin", label: "Dashboard" },
+  { href: "/admin/permohonan", label: "Data Permohonan"},
+  { href: "/admin/masyarakat", label: "Data Masyarakat"},
+  { href: "/admin/layanan", label: "Kelola Layanan"},
+  { href: "/admin/laporan", label: "Laporan"},
 ];
 
 export default function MasyarakatAdminPage() {
@@ -31,27 +31,21 @@ export default function MasyarakatAdminPage() {
   const [pencarian, setPencarian] = useState("");
   const [detail, setDetail] = useState<Masyarakat | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  const kataKunci = pencarian.toLowerCase().trim();
   const totalPengajuan = dataMasyarakat.reduce(
   (total, item) => total + item.pengajuan,
   0
 );
-  const hasilFilter = dataMasyarakat.filter((item) => {
-  const kataKunci = pencarian.toLowerCase().trim();
-
-  return (
-    item.nama.toLowerCase().includes(kataKunci) ||
-    item.nik.includes(kataKunci) ||
-    item.email.toLowerCase().includes(kataKunci) ||
-    item.alamat.toLowerCase().includes(kataKunci)
-  );
-});
-
+  
 useEffect(() => {
   const getMasyarakat = async () => {
     try {
-      const response = await api.get("/admin/masyarakat?halaman=1&batas=100");
+      const response = await api.get("/admin/masyarakat", {
+        params: {
+          cari: pencarian,
+          halaman: 1,
+          batas: 100,
+        },
+      });
 
       const data = response.data.data.map((item: {
         id: string;
@@ -89,7 +83,7 @@ useEffect(() => {
   };
 
   getMasyarakat();
-}, []);
+},  [pencarian]);
 
 
   return (
@@ -146,7 +140,6 @@ useEffect(() => {
                   : "text-slate-300 hover:bg-slate-800 hover:text-white"
               }`}
             >
-              <span>{menu.icon}</span>
               {menu.label}
             </Link>
           ))}
@@ -275,7 +268,7 @@ useEffect(() => {
                 <span>
                   Menampilkan{" "}
                   <strong className="text-slate-800">
-                    {hasilFilter.length}
+                    {dataMasyarakat.length}
                   </strong>{" "}
                   dari {dataMasyarakat.length} masyarakat
                 </span>
@@ -310,7 +303,7 @@ useEffect(() => {
                 </thead>
 
                 <tbody className="divide-y divide-slate-100">
-                  {hasilFilter.map((item) => (
+                  {dataMasyarakat.map((item) => (
                     <tr
                       key={item.nik}
                       className="transition hover:bg-slate-50"
@@ -356,7 +349,7 @@ useEffect(() => {
                     </tr>
                   ))}
 
-                  {hasilFilter.length === 0 && (
+                  {!loading && !error && dataMasyarakat.length === 0 && (
                     <tr>
                       <td
                         colSpan={6}
