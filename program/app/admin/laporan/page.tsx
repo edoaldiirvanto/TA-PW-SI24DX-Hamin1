@@ -55,6 +55,11 @@ const menuAdmin = [
 export default function AdminLaporanPage() {
   const [selectedYear, setSelectedYear] = useState("2027");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const tahunSekarang = new Date().getFullYear();
+  const daftarTahun = Array.from(
+    { length: 3 },
+    (_, index) => tahunSekarang - index
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -273,12 +278,12 @@ export default function AdminLaporanPage() {
                 onChange={(e) => setSelectedYear(e.target.value)}
                 className="form-input w-full sm:w-40"
               >
-                <option value="2027">Tahun 2027</option>
-                <option value="2026">Tahun 2026</option>
-                <option value="2025">Tahun 2025</option>
-                <option value="2024">Tahun 2024</option>
+                {daftarTahun.map((tahun) => (
+                  <option key={tahun} value={String(tahun)}>
+                    Tahun {tahun}
+                  </option>
+                ))}
               </select>
-
               <button
                 type="button"
                 onClick={handlePrint}
