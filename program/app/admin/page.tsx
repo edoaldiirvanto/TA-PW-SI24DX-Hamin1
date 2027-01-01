@@ -5,41 +5,21 @@ import { useEffect, useState } from "react";
 import api from "@/lib/api/axios";
 
 
-
-const permohonan = [
-  {
-    nomor: "SR-2026-021",
-    nama: "Andi Saputra",
-    layanan: "Surat Keterangan Domisili",
-    tanggal: "16 Desember 2026",
-    status: "Menunggu",
-    warna: "bg-orange-100 text-orange-700",
-  },
-  {
-    nomor: "SR-2026-020",
-    nama: "Siti Rahmawati",
-    layanan: "Surat Keterangan Usaha",
-    tanggal: "16 Desember 2026",
-    status: "Diproses",
-    warna: "bg-blue-100 text-blue-700",
-  },
-  {
-    nomor: "SR-2026-019",
-    nama: "Dimas Pratama",
-    layanan: "Surat Keterangan Pindah",
-    tanggal: "15 Desember 2026",
-    status: "Selesai",
-    warna: "bg-green-100 text-green-700",
-  },
-  {
-    nomor: "SR-2026-018",
-    nama: "Rina Amelia",
-    layanan: "Surat Keterangan Tidak Mampu",
-    tanggal: "15 Desember 2026",
-    status: "Perlu Revisi",
-    warna: "bg-red-100 text-red-700",
-  },
-];
+type Permohonan = {
+  id: string;
+  nomor: string;
+  status: string;
+  createdAt: string;
+  user: {
+    email: string;
+    profil: {
+      nama: string;
+    } | null;
+  };
+  layanan: {
+    nama: string;
+  };
+};
 
 export default function AdminPage() {
 
@@ -69,6 +49,8 @@ export default function AdminPage() {
       warna: "bg-green-50 text-green-700",
     },
   ]);
+
+  const [permohonan, setPermohonan] = useState<Permohonan[]>([]);
 
     useEffect(() => {
     const getStatistik = async () => {
@@ -103,6 +85,21 @@ export default function AdminPage() {
 
     getStatistik();
   }, []);
+
+  useEffect(() => {
+  const getPermohonan = async () => {
+    try {
+      const response = await api.get("/admin/pengajuan");
+      setPermohonan(response.data.data.slice(0, 4));
+    } catch (error) {
+      console.error("Get permohonan admin error:", error);
+    }
+  };
+
+  getPermohonan();
+}, []);
+
+
   return (
     <main className="min-h-screen bg-slate-100 md:flex">
       <aside className="w-full bg-slate-950 text-white md:min-h-screen md:w-64 md:shrink-0">
@@ -116,31 +113,31 @@ export default function AdminPage() {
             href="/admin"
             className="block rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold"
           >
-            📊 Dashboard
+          Dashboard
           </Link>
           <Link
             href="/admin/permohonan"
             className="block rounded-xl px-4 py-3 text-sm text-slate-300 transition hover:bg-slate-800"
           >
-            📋 Data Permohonan
+          Data Permohonan
           </Link>
           <Link
             href="/admin/masyarakat"
             className="block rounded-xl px-4 py-3 text-sm text-slate-300 transition hover:bg-slate-800"
           >
-            👥 Data Masyarakat
+          Data Masyarakat
           </Link>
           <Link
             href="/admin/layanan"
             className="block rounded-xl px-4 py-3 text-sm text-slate-300 transition hover:bg-slate-800"
           >
-            📄 Kelola Layanan
+          Kelola Layanan
           </Link>
           <Link
             href="/admin/laporan"
             className="block rounded-xl px-4 py-3 text-sm text-slate-300 transition hover:bg-slate-800"
           >
-            📈 Laporan
+          Laporan
           </Link>
         </nav>
 
@@ -244,26 +241,53 @@ export default function AdminPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {permohonan.map((item) => (
-                    <tr key={item.nomor} className="hover:bg-slate-50">
+                    <tr key={item.id} className="hover:bg-slate-50">
                       <td className="whitespace-nowrap px-6 py-4 font-semibold text-slate-700">
                         {item.nomor}
                       </td>
                       <td className="whitespace-nowrap px-6 py-4 font-medium text-slate-800">
-                        {item.nama}
+                        {item.user.profil?.nama ?? item.user.email}
                       </td>
                       <td className="px-6 py-4 text-slate-600">
-                        {item.layanan}
+                        {item.layanan.nama}
                       </td>
                       <td className="whitespace-nowrap px-6 py-4 text-slate-600">
-                        {item.tanggal}
+                        {new Date(item.createdAt).toLocaleDateString("id-ID", {
+                          day: "numeric",
+                          month: "long",
+                          year: "numeric",
+                        })}
                       </td>
                       <td className="px-6 py-4">
-                        <span className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold ${item.warna}`}>
-                          {item.status}
+                        <span
+                          className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold ${
+                            item.status === "MENUNGGU"
+                              ? "bg-orange-100 text-orange-700"
+                              : item.status === "DIPROSES"
+                                ? "bg-blue-100 text-blue-700"
+                                : item.status === "SELESAI"
+                                  ? "bg-green-100 text-green-700"
+                                  : "bg-red-100 text-red-700"
+                          }`}
+                        >
+                          {item.status === "MENUNGGU"
+                            ? "Menunggu"
+                            : item.status === "DIPROSES"
+                              ? "Diproses"
+                              : item.status === "SELESAI"
+                                ? "Selesai"
+                                : "Perlu Revisi"}
                         </span>
                       </td>
                     </tr>
                   ))}
+                  {permohonan.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="px-6 py-6 text-center text-slate-500">
+                        Belum ada permohonan.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
