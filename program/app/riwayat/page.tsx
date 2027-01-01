@@ -100,23 +100,6 @@ useEffect(() => {
           warna = "bg-orange-100 text-orange-700";
         }
 
-      const bukaDetail = async (id: string) => {
-        setPengajuanTerpilih(
-          riwayat.find((item) => item.id === id) || null
-        );
-        setDetailPengajuan(null);
-        setSedangMemuatDetail(true);
-
-        try {
-          const response = await axios.get(`/api/pengajuan/${id}`);
-          setDetailPengajuan(response.data.data);
-        } catch (error) {
-          console.error("Gagal mengambil detail pengajuan:", error);
-        } finally {
-          setSedangMemuatDetail(false);
-        }
-};
-
         return {
           id: item.id,
           nomor: item.nomor,
@@ -143,6 +126,24 @@ useEffect(() => {
 
   ambilRiwayat();
 }, []);
+
+
+    const bukaDetail = async (id: string) => {
+      setPengajuanTerpilih(
+        riwayat.find((item) => item.id === id) || null
+      );
+      setDetailPengajuan(null);
+      setSedangMemuatDetail(true);
+
+      try {
+        const response = await axios.get(`/api/pengajuan/${id}`);
+        setDetailPengajuan(response.data.data);
+      } catch (error) {
+        console.error("Gagal mengambil detail pengajuan:", error);
+      } finally {
+        setSedangMemuatDetail(false);
+      }
+    };
 
   const tutupSidebar = () => setSidebarTerbuka(false);
 
@@ -491,7 +492,7 @@ useEffect(() => {
 
                       <button
                         type="button"
-                        onClick={() => setPengajuanTerpilih(item)}
+                        onClick={() => bukaDetail(item.id)}
                         className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
                       >
                         Detail
