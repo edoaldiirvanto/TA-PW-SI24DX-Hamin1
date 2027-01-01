@@ -24,6 +24,8 @@ const menuNavigasi = [
 export default function LayananPage() {
   const [sidebarTerbuka, setSidebarTerbuka] = useState(false);
   const [layanan, setLayanan] = useState<Layanan[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [pesan, setPesan] = useState("");
 
   const router = useRouter();
 
@@ -39,22 +41,23 @@ export default function LayananPage() {
   };
 
     useEffect(() => {
-    async function ambilLayanan() {
-      try {
-        const response = await fetch("/api/layanan");
-        const hasil = await response.json();
+  async function ambilLayanan() {
+    try {
+      const response = await axios.get("/api/layanan");
 
-        if (response.ok && hasil.success) {
-          setLayanan(hasil.data);
-        }
-      } catch (error) {
-        console.error("Gagal mengambil daftar layanan:", error);
+      if (response.data.success) {
+        setLayanan(response.data.data);
       }
+    } catch (error) {
+      console.error("Gagal mengambil daftar layanan:", error);
+      setPesan("Gagal mengambil daftar layanan.");
+    } finally {
+      setLoading(false);
     }
+  }
 
-    ambilLayanan();
-  }, []);
-
+  ambilLayanan();
+}, []);
   const tutupSidebar = () => setSidebarTerbuka(false);
 
   return (
@@ -240,7 +243,19 @@ export default function LayananPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {layanan.map((item, index) => (
+              {loading ? (
+                <p className="text-sm text-slate-500">
+                  Memuat daftar layanan...
+                </p>
+              ) : pesan ? (
+                <p className="text-sm text-red-600">{pesan}</p>
+              ) : layanan.length === 0 ? (
+                <p className="text-sm text-slate-500">
+                  Belum ada layanan yang tersedia.
+                </p>
+              ) : (
+                layanan.map((item, index) => (
+                  
                 <div
                   key={item.id}
                   className="group flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg sm:p-6"
@@ -280,8 +295,9 @@ export default function LayananPage() {
                     Ajukan Surat
                   </Link>
                 </div>
-              ))}
-            </div>
+                ))
+                )}
+                </div>
           </section>
 
           {/* INFORMASI PERSYARATAN */}
