@@ -30,6 +30,13 @@ export default function KelolaLayananPage() {
   const [error, setError] = useState("");
   const [detail, setDetail] = useState<Layanan | null>(null);
   const [edit, setEdit] = useState<Layanan | null>(null);
+  const [tambah, setTambah] = useState(false);
+  const [formTambah, setFormTambah] = useState({
+    nama: "",
+    deskripsi: "",
+    estimasi: "",
+    persyaratan: "",
+  });
   const [pesan, setPesan] = useState("");
   const [pencarian, setPencarian] = useState("");
   const [filterStatus, setFilterStatus] = useState("Semua");
@@ -124,6 +131,32 @@ export default function KelolaLayananPage() {
   } catch (error) {
     console.error("Update admin layanan error:", error);
     setPesan("Gagal memperbarui informasi layanan.");
+  }
+}
+
+async function simpanLayananBaru(e: React.FormEvent<HTMLFormElement>) {
+  e.preventDefault();
+
+  try {
+    const response = await api.post("/admin/layanan", formTambah);
+
+    setLayanan((sebelumnya) => [
+      response.data.data,
+      ...sebelumnya,
+    ]);
+
+    setTambah(false);
+    setFormTambah({
+      nama: "",
+      deskripsi: "",
+      estimasi: "",
+      persyaratan: "",
+    });
+
+    setPesan(response.data.message);
+  } catch (error) {
+    console.error("Create admin layanan error:", error);
+    setPesan("Gagal menambahkan layanan baru.");
   }
 }
 
@@ -233,6 +266,13 @@ export default function KelolaLayananPage() {
               Kelola informasi, persyaratan, estimasi waktu, dan ketersediaan
               layanan administrasi yang dapat diajukan masyarakat.
             </p>
+            <button
+              type="button"
+              onClick={() => setTambah(true)}
+              className="mt-5 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+            >
+              + Tambah Layanan
+            </button>
           </div>
 
           {/* PESAN */}
@@ -463,6 +503,125 @@ export default function KelolaLayananPage() {
           </div>
         </div>
       </section>
+
+      {/* MODAL TAMBAH */}
+{tambah && (
+  <div
+    className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm"
+    onClick={() => setTambah(false)}
+  >
+    <form
+      onSubmit={simpanLayananBaru}
+      onClick={(e) => e.stopPropagation()}
+      className="my-auto w-full max-w-lg space-y-5 rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
+    >
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="text-lg font-extrabold text-slate-900">
+            Tambah Layanan Baru
+          </h3>
+          <p className="mt-1 text-xs text-slate-500">
+            Masukkan informasi layanan administrasi desa.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setTambah(false)}
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-500 hover:bg-slate-200"
+          aria-label="Tutup tambah layanan"
+        >
+          ×
+        </button>
+      </div>
+
+      <div className="max-h-[65vh] space-y-4 overflow-y-auto pr-1">
+        <div>
+          <label className="mb-2 block text-sm font-semibold text-slate-700">
+            Nama Layanan
+          </label>
+          <input
+            required
+            maxLength={150}
+            value={formTambah.nama}
+            onChange={(e) =>
+              setFormTambah({ ...formTambah, nama: e.target.value })
+            }
+            className="form-input w-full"
+            placeholder="Masukkan nama layanan"
+          />
+        </div>
+
+        <div>
+          <label className="mb-2 block text-sm font-semibold text-slate-700">
+            Deskripsi
+          </label>
+          <textarea
+            required
+            maxLength={5000}
+            rows={3}
+            value={formTambah.deskripsi}
+            onChange={(e) =>
+              setFormTambah({ ...formTambah, deskripsi: e.target.value })
+            }
+            className="form-input w-full"
+            placeholder="Masukkan deskripsi layanan"
+          />
+        </div>
+
+        <div>
+          <label className="mb-2 block text-sm font-semibold text-slate-700">
+            Persyaratan
+          </label>
+          <textarea
+            required
+            maxLength={5000}
+            rows={3}
+            value={formTambah.persyaratan}
+            onChange={(e) =>
+              setFormTambah({ ...formTambah, persyaratan: e.target.value })
+            }
+            className="form-input w-full"
+            placeholder="Masukkan persyaratan layanan"
+          />
+        </div>
+
+        <div>
+          <label className="mb-2 block text-sm font-semibold text-slate-700">
+            Estimasi Proses
+          </label>
+          <input
+            required
+            maxLength={100}
+            value={formTambah.estimasi}
+            onChange={(e) =>
+              setFormTambah({ ...formTambah, estimasi: e.target.value })
+            }
+            className="form-input w-full"
+            placeholder="Contoh: 1-2 Hari Kerja"
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-col-reverse gap-3 sm:flex-row">
+        <button
+          type="button"
+          onClick={() => setTambah(false)}
+          className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          Batal
+        </button>
+
+        <button
+          type="submit"
+          className="btn-primary w-full"
+        >
+          Simpan Layanan
+        </button>
+      </div>
+    </form>
+  </div>
+)}
 
       {/* MODAL DETAIL */}
       {detail && (
