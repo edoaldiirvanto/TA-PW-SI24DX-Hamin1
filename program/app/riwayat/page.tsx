@@ -687,6 +687,33 @@ useEffect(() => {
           })}
         </div>
       </div>
+      <div>
+        <p className="text-xs font-bold text-slate-500">
+          Dokumen Terlampir
+        </p>
+
+        <div className="mt-3 space-y-2">
+          {detailPengajuan.dokumen.length > 0 ? (
+            detailPengajuan.dokumen.map((dokumen) => (
+              <div
+                key={dokumen.id}
+                className="rounded-xl border border-slate-200 p-3"
+              >
+                <p className="break-all text-sm font-semibold text-slate-800">
+                  {dokumen.namaAsli}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  {(dokumen.ukuran / 1024).toFixed(2)} KB
+                </p>
+              </div>
+            ))
+          ) : (
+            <p className="text-sm text-slate-500">
+              Belum ada dokumen yang diunggah.
+            </p>
+          )}
+        </div>
+      </div>
           </>
         ) : (
           <p className="py-6 text-center text-sm text-red-500">
