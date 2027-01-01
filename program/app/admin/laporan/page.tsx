@@ -246,7 +246,7 @@ export default function AdminLaporanPage() {
               <select
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(e.target.value)}
-                className="form-input w-full sm:w-40"
+                className="daisy-select daisy-select-bordered w-full sm:w-40"
               >
                 <option value="2027">Tahun 2027</option>
                 <option value="2026">Tahun 2026</option>
