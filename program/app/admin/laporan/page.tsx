@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import api from "@/lib/api/axios";
 
   type DataTahunan = {
@@ -48,6 +49,19 @@ export default function AdminLaporanPage() {
     bulanan: Array(12).fill(0),
     layanan: [],
   });
+
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    try {
+      await api.post("/auth/logout");
+      router.replace("/login");
+      router.refresh();
+    } catch (error) {
+      console.error("Logout admin error:", error);
+      alert("Logout gagal. Silakan coba lagi.");
+    }
+  };
 
   useEffect(() => {
   const getLaporan = async () => {
@@ -218,6 +232,13 @@ export default function AdminLaporanPage() {
           >
             ← Kembali ke Beranda
           </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="daisy-btn daisy-btn-error daisy-btn-outline mt-2 w-full"
+          >
+            Keluar
+          </button>
         </div>
       </aside>
 
