@@ -331,7 +331,7 @@ export default function AdminLaporanPage() {
           )}
 
           {/* GRAFIK BULANAN */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <section className="daisy-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div className="mb-6">
               <h2 className="font-bold text-slate-900">
                 Grafik Permohonan Bulanan
