@@ -285,13 +285,14 @@ export default function AdminLaporanPage() {
           </div>
 
           {loading && (
-            <p className="text-sm text-slate-500">
+            <p className="flex items-center gap-2 text-sm text-slate-500">
+              <span className="daisy-loading daisy-loading-spinner daisy-loading-sm"></span>
               Memuat data laporan...
             </p>
           )}
 
           {error && (
-            <p className="text-sm text-red-600">
+            <p className="daisy-alert daisy-alert-error text-sm">
               {error}
             </p>
           )}
