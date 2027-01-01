@@ -228,7 +228,7 @@ export default function AdminLaporanPage() {
         <div className="border-t border-slate-800 p-4">
           <Link
             href="/"
-            className="block rounded-xl px-4 py-3 text-sm text-slate-300 hover:bg-slate-800 hover:text-white"
+            className="daisy-btn daisy-btn-ghost w-full justify-start text-slate-700 hover:bg-base-300 hover:text-slate-900"
           >
             ← Kembali ke Beranda
           </Link>
