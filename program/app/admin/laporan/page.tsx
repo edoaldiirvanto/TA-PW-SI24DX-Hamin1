@@ -167,12 +167,12 @@ export default function AdminLaporanPage() {
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex items-center justify-between border-b border-slate-800 px-6 py-6">
+        <div className="flex items-center justify-between border-b border-base-300 px-6 py-6">
           <div>
             <h1 className="text-xl font-extrabold tracking-tight">
               E-SURAT DESA
             </h1>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-base-context/60">
               Panel Administrasi Desa
             </p>
           </div>
