@@ -581,54 +581,63 @@ useEffect(() => {
             </div>
 
             <div className="mt-6 space-y-4">
-              <div>
-                <p className="text-xs font-medium text-slate-400">
-                  Nomor Pengajuan
-                </p>
-                <p className="mt-1 break-all font-bold text-blue-700">
-                  {pengajuanTerpilih.nomor}
-                </p>
-              </div>
+  {sedangMemuatDetail ? (
+    <p className="py-6 text-center text-sm text-slate-500">
+      Memuat detail pengajuan
+    </p>
+  ) : detailPengajuan ? (
+    <>
+      <div>
+        <p className="text-xs font-medium text-slate-400">
+          Nomor Pengajuan
+        </p>
+        <p className="mt-1 break-all font-bold text-blue-700">
+          {detailPengajuan.nomor}
+        </p>
+      </div>
 
-              <div>
-                <p className="text-xs font-medium text-slate-400">
-                  Jenis Layanan
-                </p>
-                <p className="mt-1 font-bold text-slate-800">
-                  {pengajuanTerpilih.layanan}
-                </p>
-              </div>
+      <div>
+        <p className="text-xs font-medium text-slate-400">
+          Jenis Layanan
+        </p>
+        <p className="mt-1 font-bold text-slate-800">
+          {detailPengajuan.layanan.nama}
+        </p>
+      </div>
 
-              <div>
-                <p className="text-xs font-medium text-slate-400">
-                  Tanggal Pengajuan
-                </p>
-                <p className="mt-1 font-semibold text-slate-800">
-                  {pengajuanTerpilih.tanggal}
-                </p>
-              </div>
+      <div>
+        <p className="text-xs font-medium text-slate-400">
+          Keperluan
+        </p>
+        <p className="mt-1 text-sm text-slate-700">
+          {detailPengajuan.keperluan}
+        </p>
+      </div>
 
-              <div>
-                <p className="text-xs font-medium text-slate-400">
-                  Status Pengajuan
-                </p>
-                <span
-                  className={`mt-2 inline-flex rounded-full px-4 py-2 text-xs font-bold ${pengajuanTerpilih.warna}`}
-                >
-                  {pengajuanTerpilih.status}
-                </span>
-              </div>
+      <div>
+        <p className="text-xs font-medium text-slate-400">
+          Estimasi Layanan
+        </p>
+        <p className="mt-1 text-sm text-slate-700">
+          {detailPengajuan.layanan.estimasi}
+        </p>
+      </div>
 
-              <div className="rounded-xl bg-slate-50 p-4">
-                <p className="text-xs font-bold text-slate-500">
-                  Keterangan Admin
-                </p>
-                <p className="mt-2 text-sm leading-6 text-slate-700">
-                  {pengajuanTerpilih.keterangan}
-                </p>
-              </div>
-            </div>
-
+      <div className="rounded-xl bg-slate-50 p-4">
+        <p className="text-xs font-bold text-slate-500">
+          Keterangan Admin
+        </p>
+        <p className="mt-2 text-sm leading-6 text-slate-700">
+          {detailPengajuan.catatan || "Belum ada catatan dari admin."}
+        </p>
+      </div>
+    </>
+  ) : (
+    <p className="py-6 text-center text-sm text-red-500">
+      Detail pengajuan gagal dimuat.
+    </p>
+  )}
+</div>
             <button
               type="button"
               onClick={() => setPengajuanTerpilih(null)}
