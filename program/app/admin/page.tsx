@@ -51,6 +51,9 @@ export default function AdminPage() {
     },
   ]);
 
+  const [loadingStatistik, setLoadingStatistik] = useState(true);
+  const [errorStatistik, setErrorStatistik] = useState("");
+
   const [permohonan, setPermohonan] = useState<Permohonan[]>([]);
   const [admin, setAdmin] = useState({
   nama: "Admin Desa",
@@ -96,8 +99,11 @@ export default function AdminPage() {
             return item;
           }),
         );
-      } catch (error) {
+            } catch (error) {
         console.error("Get statistik admin error:", error);
+        setErrorStatistik("Gagal memuat statistik. Silakan coba lagi.");
+      } finally {
+        setLoadingStatistik(false);
       }
     };
 
@@ -223,7 +229,11 @@ export default function AdminPage() {
               Berikut ringkasan aktivitas pelayanan surat masyarakat.
             </p>
           </div>
-
+          {errorStatistik && (
+            <p className="mb-3 text-sm text-red-600">
+              {errorStatistik}
+            </p>
+          )}
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {statistik.map((item) => (
               <div
@@ -232,7 +242,7 @@ export default function AdminPage() {
               >
                 <div className="flex items-center justify-between">
                   <span className="text-3xl font-extrabold text-slate-900">
-                    {item.angka}
+                    {loadingStatistik ? "..." : errorStatistik ? "-" : item.angka}
                   </span>
                 </div>
                 <h4 className="mt-5 font-bold text-slate-800">
