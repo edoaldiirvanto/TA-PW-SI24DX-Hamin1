@@ -27,7 +27,36 @@ type PengajuanApi = {
     nama: string;
     estimasi: string;
   };
+}
+  type DetailPengajuanApi = {
+  id: string;
+  nomor: string;
+  keperluan: string;
+  status: "MENUNGGU" | "DIPROSES" | "SELESAI" | "PERLU_REVISI";
+  catatan: string | null;
+  createdAt: string;
+  updatedAt: string;
+  layanan: {
+    nama: string;
+    deskripsi: string;
+    estimasi: string;
+    persyaratan: string;
+  };
+  dokumen: {
+    id: string;
+    namaFile: string;
+    namaAsli: string;
+    mimeType: string;
+    ukuran: number;
+    createdAt: string;
+  }[];
+  riwayat: {
+    status: "MENUNGGU" | "DIPROSES" | "SELESAI" | "PERLU_REVISI";
+    catatan: string | null;
+    createdAt: string;
+  }[];
 };
+
 
 const menuNavigasi = [
   { href: "/dashboard",label: "Dashboard" },
@@ -43,8 +72,11 @@ export default function RiwayatPage() {
   const [riwayat, setRiwayat] = useState<RiwayatItem[]>([]);
   const [pengajuanTerpilih, setPengajuanTerpilih] =
   useState<RiwayatItem | null>(null);
-const [sedangMemuat, setSedangMemuat] = useState(true);
-const [pesanError, setPesanError] = useState("");
+  const [sedangMemuat, setSedangMemuat] = useState(true);
+  const [pesanError, setPesanError] = useState("");
+  const [detailPengajuan, setDetailPengajuan] =
+  useState<DetailPengajuanApi | null>(null);
+  const [sedangMemuatDetail, setSedangMemuatDetail] = useState(false);
 
 useEffect(() => {
   const ambilRiwayat = async () => {
