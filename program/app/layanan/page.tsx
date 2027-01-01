@@ -2,6 +2,8 @@
 "use client";
 
 import Link from "next/link";
+import axios from "axios";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 type Layanan = {
@@ -22,6 +24,19 @@ const menuNavigasi = [
 export default function LayananPage() {
   const [sidebarTerbuka, setSidebarTerbuka] = useState(false);
   const [layanan, setLayanan] = useState<Layanan[]>([]);
+
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    try {
+      await axios.post("/api/auth/logout");
+      router.replace("/");
+      router.refresh();
+    } catch (error) {
+      console.error("Gagal logout:", error);
+      alert("Logout gagal. Silakan coba lagi.");
+    }
+  };
 
     useEffect(() => {
     async function ambilLayanan() {
@@ -113,15 +128,14 @@ export default function LayananPage() {
             Lainnya
           </p>
 
-          <Link
-            href="/"
-            onClick={tutupSidebar}
-            className="flex items-center gap-3 rounded-xl px-4 py-3 font-semibold text-red-500 transition hover:bg-red-50"
-          >
-            Keluar
-          </Link>
-        </div>
-
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex w-full items-center gap-3 rounded-xl px-4 py-3 font-semibold text-red-500 transition hover:bg-red-50"
+        >
+          Keluar
+        </button>
+            </div>
         <div className="shrink-0 border-t border-slate-100 p-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 font-extrabold text-blue-700">
