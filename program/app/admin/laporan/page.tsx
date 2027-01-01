@@ -112,7 +112,6 @@ export default function AdminLaporanPage() {
     },
   ];
 
-  const serviceData = data.layanan;
   const nilaiMaksimum = Math.max(...data.bulanan, 1);
   const nilaiLayananMaksimum = Math.max(
   ...data.layanan.map((item) => item.total),
@@ -387,7 +386,7 @@ export default function AdminLaporanPage() {
               </p>
 
               <div className="space-y-5">
-                {serviceData.map((item) => (
+                {data.layanan.map((item) => (
                   <div key={item.name}>
                     <div className="mb-2 flex items-start justify-between gap-3">
                       <span className="text-sm leading-5 text-slate-600">
