@@ -414,7 +414,7 @@ export default function AdminLaporanPage() {
             </section>
 
             {/* STATUS */}
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <section className="daisy-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
               <h2 className="font-bold text-slate-900">
                 Status Permohonan
               </h2>
