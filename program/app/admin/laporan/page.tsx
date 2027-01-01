@@ -95,6 +95,37 @@ export default function AdminLaporanPage() {
     layanan: [],
   });
 
+  useEffect(() => {
+  const getLaporan = async () => {
+    try {
+      const response = await api.get("/admin/laporan", {
+        params: {
+          tahun: selectedYear,
+        },
+      });
+
+      const hasil = response.data.data;
+
+      setData({
+        total: hasil.totalPengajuan,
+        selesai: hasil.rekapStatus.SELESAI,
+        diproses: hasil.rekapStatus.DIPROSES,
+        menunggu: hasil.rekapStatus.MENUNGGU,
+        bulanan: hasil.rekapBulanan.map(
+          (item: { bulan: number; total: number }) => item.total
+        ),
+        layanan: hasil.rekapLayanan.map(
+          (item: { namaLayanan: string; total: number }) => item.total
+        ),
+      });
+    } catch (error) {
+      console.error("Get admin laporan error:", error);
+    }
+  };
+
+  getLaporan();
+}, [selectedYear]);
+
   const statusData = [
     {
       name: "Selesai",
