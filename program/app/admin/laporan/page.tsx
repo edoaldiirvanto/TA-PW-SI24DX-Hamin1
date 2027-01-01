@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import api from "@/lib/api/axios";
 
@@ -24,13 +24,16 @@ type DataLaporan = {
   }[];
 };
 
-type DataTahunan = {
-  total: number;
-  selesai: number;
-  diproses: number;
-  menunggu: number;
-  bulanan: number[];
-  layanan: number[];
+  type DataTahunan = {
+    total: number;
+    selesai: number;
+    diproses: number;
+    menunggu: number;
+    bulanan: number[];
+    layanan: {
+      name: string;
+      total: number;
+  }[];
 };
 
 const namaBulan = [
@@ -38,41 +41,7 @@ const namaBulan = [
   "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
 ];
 
-const namaLayanan = [
-  "Surat Keterangan Tidak Mampu",
-  "Surat Domisili",
-  "Surat Keterangan Usaha",
-  "Surat Pindah",
-  "Surat Kelahiran",
-  "Surat Kematian",
-];
 
-const dataTahunan: Record<string, DataTahunan> = {
-  "2026": {
-    total: 128,
-    selesai: 86,
-    diproses: 18,
-    menunggu: 24,
-    bulanan: [12, 18, 15, 22, 28, 20, 32, 25, 38, 30, 42, 35],
-    layanan: [32, 26, 24, 18, 16, 12],
-  },
-  "2025": {
-    total: 96,
-    selesai: 65,
-    diproses: 14,
-    menunggu: 17,
-    bulanan: [8, 10, 12, 9, 11, 7, 10, 8, 6, 5, 5, 5],
-    layanan: [24, 20, 18, 14, 12, 8],
-  },
-  "2024": {
-    total: 72,
-    selesai: 48,
-    diproses: 10,
-    menunggu: 14,
-    bulanan: [5, 7, 6, 8, 5, 7, 8, 6, 5, 5, 5, 5],
-    layanan: [18, 16, 13, 10, 9, 6],
-  },
-};
 
 const menuAdmin = [
   { href: "/admin", label: "Dashboard", icon: "📊" },
@@ -115,7 +84,10 @@ export default function AdminLaporanPage() {
           (item: { bulan: number; total: number }) => item.total
         ),
         layanan: hasil.rekapLayanan.map(
-          (item: { namaLayanan: string; total: number }) => item.total
+          (item: { namaLayanan: string; total: number }) => ({
+            name: item.namaLayanan,
+            total: item.total,
+          })
         ),
       });
     } catch (error) {
@@ -144,15 +116,12 @@ export default function AdminLaporanPage() {
     },
   ];
 
-  const serviceData = useMemo(() => {
-    return namaLayanan.map((name, index) => ({
-      name,
-      total: data.layanan[index],
-    }));
-  }, [data]);
-
+  const serviceData = data.layanan;
   const nilaiMaksimum = Math.max(...data.bulanan, 1);
-  const nilaiLayananMaksimum = Math.max(...data.layanan, 1);
+  const nilaiLayananMaksimum = Math.max(
+  ...data.layanan.map((item) => item.total),
+  1
+);
 
   const stats = [
     {
