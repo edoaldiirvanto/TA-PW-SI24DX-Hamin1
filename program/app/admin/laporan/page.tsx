@@ -460,7 +460,6 @@ export default function AdminLaporanPage() {
           {/* CATATAN */}
           <section className="rounded-2xl border border-blue-100 bg-blue-50 p-5">
             <div className="flex items-start gap-3">
-              <span className="text-xl"></span>
               <div>
                 <h3 className="font-semibold text-blue-900">
                   Informasi Laporan
