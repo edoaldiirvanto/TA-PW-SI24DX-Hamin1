@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import api from "@/lib/api/axios";
 
 
@@ -55,6 +56,19 @@ export default function AdminPage() {
   nama: "Admin Desa",
   email: "",
 });
+
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    try {
+      await api.post("/auth/logout");
+      router.replace("/login");
+      router.refresh();
+    } catch (error) {
+      console.error("Logout admin error:", error);
+      alert("Logout gagal. Silakan coba lagi.");
+    }
+  };
 
     useEffect(() => {
     const getStatistik = async () => {
@@ -169,12 +183,12 @@ export default function AdminPage() {
           >
             ← Kembali ke Website
           </Link>
-          <Link
-            href="/login"
-            className="mt-2 block rounded-xl px-4 py-3 text-sm text-red-300 transition hover:bg-slate-800"
+          <button
+            onClick={handleLogout}
+            className="mt-2 block w-full rounded-xl px-4 py-3 text-left text-sm text-red-300 transition hover:bg-slate-800"
           >
             ↪ Keluar
-          </Link>
+          </button>
         </div>
       </aside>
 
