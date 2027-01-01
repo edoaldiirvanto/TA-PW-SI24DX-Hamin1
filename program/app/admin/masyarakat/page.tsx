@@ -87,12 +87,13 @@ useEffect(() => {
   getMasyarakat();
 },  [pencarian]);
 
-const lihatDetail = async (id: string) => {
+const lihatDetail = async (masyarakat: Masyarakat) => {
+  setDetail(masyarakat);
   setDetailLoading(true);
   setDetailError("");
 
   try {
-    const response = await api.get(`/admin/masyarakat/${id}`);
+    const response = await api.get(`/admin/masyarakat/${masyarakat.id}`);
     const item = response.data.data;
 
     setDetail({
@@ -372,7 +373,7 @@ const lihatDetail = async (id: string) => {
                       <td className="px-5 py-4 text-center">
                         <button
                           type="button"
-                          onClick={() => lihatDetail(item.id)}
+                          onClick={() => lihatDetail(item)}
                           className="rounded-lg px-3 py-2 font-semibold text-blue-700 transition hover:bg-blue-50"
                         >
                           Detail →
@@ -460,6 +461,17 @@ const lihatDetail = async (id: string) => {
             </div>
 
             <div className="max-h-[65vh] space-y-5 overflow-y-auto p-6">
+              {detailLoading && (
+                <p className="rounded-lg bg-blue-50 p-3 text-sm text-blue-700">
+                  Memuat detail masyarakat...
+                </p>
+              )}
+
+              {detailError && (
+                <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                  {detailError}
+                </p>
+              )}
               <div className="flex items-center gap-4 rounded-xl bg-blue-50 p-4">
                 <div className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-xl font-extrabold text-blue-700">
                   {detail.nama.charAt(0)}
