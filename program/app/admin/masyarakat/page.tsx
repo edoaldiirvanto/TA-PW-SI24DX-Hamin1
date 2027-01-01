@@ -26,6 +26,8 @@ const menuAdmin = [
 
 export default function MasyarakatAdminPage() {
   const [dataMasyarakat, setDataMasyarakat] = useState<Masyarakat[]>([]);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [pencarian, setPencarian] = useState("");
@@ -84,6 +86,36 @@ useEffect(() => {
 
   getMasyarakat();
 },  [pencarian]);
+
+const lihatDetail = async (id: string) => {
+  setDetailLoading(true);
+  setDetailError("");
+
+  try {
+    const response = await api.get(`/admin/masyarakat/${id}`);
+    const item = response.data.data;
+
+    setDetail({
+      id: item.id,
+      nama: item.profil?.nama ?? item.email,
+      nik: item.profil?.nik ?? "-",
+      email: item.email,
+      telepon: item.profil?.telepon ?? "-",
+      alamat: item.profil?.alamat ?? "-",
+      tanggal: new Date(item.createdAt).toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
+      pengajuan: item.totalPengajuan,
+    });
+  } catch (error) {
+    console.error("Get detail masyarakat error:", error);
+    setDetailError("Gagal memuat detail masyarakat.");
+  } finally {
+    setDetailLoading(false);
+  }
+};
 
 
   return (
@@ -340,7 +372,7 @@ useEffect(() => {
                       <td className="px-5 py-4 text-center">
                         <button
                           type="button"
-                          onClick={() => setDetail(item)}
+                          onClick={() => lihatDetail(item.id)}
                           className="rounded-lg px-3 py-2 font-semibold text-blue-700 transition hover:bg-blue-50"
                         >
                           Detail →
