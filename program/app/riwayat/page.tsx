@@ -484,7 +484,15 @@ useEffect(() => {
             </div>
 
             {/* LIST DATA */}
-            {daftarRiwayat.length > 0 ? (
+              {sedangMemuat ? (
+                <p className="p-8 text-center text-sm text-slate-500">
+                  Memuat riwayat pengajuan...
+                </p>
+              ) : pesanError ? (
+                <p className="p-8 text-center text-sm text-red-600">
+                  {pesanError}
+                </p>
+              ) : daftarRiwayat.length > 0 ? (
               <div className="divide-y divide-slate-100">
                 {daftarRiwayat.map((item) => (
                   <div
@@ -561,10 +569,9 @@ useEffect(() => {
             <div className="flex items-start gap-3">
               <span className="text-xl">ℹ️</span>
               <p className="text-sm leading-6 text-blue-800">
-                <strong>Informasi:</strong> Data yang ditampilkan merupakan
-                data simulasi untuk demonstrasi aplikasi. Pada tahap backend,
-                riwayat akan ditampilkan berdasarkan pengajuan yang benar-benar
-                dikirim oleh akun masyarakat.
+                <strong>Informasi:</strong> Data riwayat pengajuan ditampilkan
+                berdasarkan permohonan yang telah dikirim melalui akun masyarakat.
+                Perubahan status dapat dipantau melalui halaman ini.
               </p>
             </div>
           </div>
