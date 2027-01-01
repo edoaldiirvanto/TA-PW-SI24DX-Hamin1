@@ -45,11 +45,11 @@ const namaBulan = [
 
 
 const menuAdmin = [
-  { href: "/admin", label: "Dashboard", icon: "📊" },
-  { href: "/admin/permohonan", label: "Data Permohonan", icon: "📋" },
-  { href: "/admin/masyarakat", label: "Data Masyarakat", icon: "👥" },
-  { href: "/admin/layanan", label: "Kelola Layanan", icon: "📄" },
-  { href: "/admin/laporan", label: "Laporan", icon: "📈" },
+  { href: "/admin", label: "Dashboard"},
+  { href: "/admin/permohonan", label: "Data Permohonan"},
+  { href: "/admin/masyarakat", label: "Data Masyarakat"},
+  { href: "/admin/layanan", label: "Kelola Layanan"},
+  { href: "/admin/laporan", label: "Laporan"},
 ];
 
 export default function AdminLaporanPage() {
@@ -148,28 +148,24 @@ export default function AdminLaporanPage() {
       title: "Total Permohonan",
       value: data.total,
       description: "Seluruh permohonan masuk",
-      icon: "📄",
       color: "bg-blue-50 text-blue-600",
     },
     {
       title: "Permohonan Selesai",
       value: data.selesai,
       description: "Berhasil diselesaikan",
-      icon: "✅",
       color: "bg-green-50 text-green-600",
     },
     {
       title: "Sedang Diproses",
       value: data.diproses,
       description: "Dalam tahap pengerjaan",
-      icon: "⏳",
       color: "bg-indigo-50 text-indigo-600",
     },
     {
       title: "Menunggu Verifikasi",
       value: data.menunggu,
       description: "Belum diverifikasi admin",
-      icon: "📥",
       color: "bg-amber-50 text-amber-600",
     },
   ];
@@ -232,7 +228,6 @@ export default function AdminLaporanPage() {
                   : "text-slate-300 hover:bg-slate-800 hover:text-white"
               }`}
             >
-              <span>{menu.icon}</span>
               {menu.label}
             </Link>
           ))}
@@ -289,7 +284,7 @@ export default function AdminLaporanPage() {
                 onClick={handlePrint}
                 className="btn-primary w-full sm:w-auto"
               >
-                🖨️ Cetak Laporan
+                Cetak Laporan
               </button>
             </div>
           </div>
@@ -341,7 +336,6 @@ export default function AdminLaporanPage() {
                   <div
                     className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ${item.color}`}
                   >
-                    {item.icon}
                   </div>
                 </div>
 
@@ -491,7 +485,7 @@ export default function AdminLaporanPage() {
           {/* CATATAN */}
           <section className="rounded-2xl border border-blue-100 bg-blue-50 p-5">
             <div className="flex items-start gap-3">
-              <span className="text-xl">ℹ️</span>
+              <span className="text-xl"></span>
               <div>
                 <h3 className="font-semibold text-blue-900">
                   Informasi Laporan
