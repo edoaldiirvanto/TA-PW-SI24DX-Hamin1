@@ -2,13 +2,28 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import axios from "axios";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
 
 export default function RegisterPage() {
+  const router = useRouter();
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const [nama, setNama] = useState("");
+  const [nik, setNik] = useState("");
+  const [email, setEmail] = useState("");
+  const [telepon, setTelepon] = useState("");
+  const [alamat, setAlamat] = useState("");
+
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  const [agreement, setAgreement] = useState(false);
+  const [pesan, setPesan] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const getPasswordStrength = () => {
     if (!password) return { label: "", color: "", width: "0%" };
@@ -34,6 +49,53 @@ export default function RegisterPage() {
 
   const strength = getPasswordStrength();
 
+  const handleRegister = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setPesan("");
+
+    if (nik.length !== 16 || !/^\d+$/.test(nik)) {
+      setPesan("NIK harus terdiri dari 16 digit angka.");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setPesan("Konfirmasi password tidak cocok.");
+      return;
+    }
+
+    if (!agreement) {
+      setPesan("Silakan centang persetujuan terlebih dahulu.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const response = await axios.post("/api/auth/register", {
+        nama,
+        nik,
+        email,
+        telepon,
+        alamat,
+        password,
+      });
+
+      if (response.data.success) {
+        router.push("/login");
+      } else {
+        setPesan(response.data.message);
+      }
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        setPesan(error.response?.data?.message || "Registrasi gagal.");
+      } else {
+        setPesan("Terjadi kesalahan. Silakan coba kembali.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <main className="grid min-h-screen grid-cols-1 bg-white lg:grid-cols-2">
 
@@ -43,25 +105,15 @@ export default function RegisterPage() {
         <div className="pointer-events-none absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-indigo-400/20 blur-3xl" />
 
         {/* LOGO */}
-        <Link href="/" className="relative flex w-fit items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15 text-2xl">
-            🏛️
-          </div>
-
-          <div>
-            <h1 className="text-xl font-extrabold">E-SURAT DESA</h1>
-            <p className="text-xs tracking-widest text-blue-200">
-              PELAYANAN DIGITAL
-            </p>
-          </div>
+        <Link href="/" className="relative w-fit">
+          <h1 className="text-xl font-extrabold">E-SURAT DESA</h1>
+          <p className="text-xs tracking-widest text-blue-200">
+            PELAYANAN DIGITAL
+          </p>
         </Link>
 
         {/* KONTEN */}
         <div className="relative my-10 max-w-xl">
-          <div className="mb-7 flex h-20 w-20 items-center justify-center rounded-3xl border border-white/20 bg-white/10 text-4xl">
-            📝
-          </div>
-
           <h2 className="text-3xl font-extrabold leading-tight 2xl:text-4xl">
             Mulai Akses Pelayanan Desa Secara Digital.
           </h2>
@@ -79,9 +131,6 @@ export default function RegisterPage() {
               "Riwayat pengajuan tersimpan",
             ].map((item) => (
               <div key={item} className="flex items-center gap-3">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/15 text-sm">
-                  ✓
-                </span>
                 <span className="text-sm text-blue-100">{item}</span>
               </div>
             ))}
@@ -100,17 +149,13 @@ export default function RegisterPage() {
 
           <Link
             href="/"
-            className="mb-7 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-blue-600 sm:mb-8"
+            className="mb-7 inline-flex items-center text-sm font-semibold text-slate-500 transition hover:text-blue-600 sm:mb-8"
           >
-            ← Kembali ke Beranda
+            Kembali ke Beranda
           </Link>
 
           {/* HEADER FORM */}
           <div className="mb-6 sm:mb-7">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-2xl sm:h-14 sm:w-14 sm:rounded-2xl">
-              👤
-            </div>
-
             <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
               Buat Akun Baru
             </h2>
@@ -122,7 +167,7 @@ export default function RegisterPage() {
           </div>
 
           {/* FORM REGISTRASI */}
-          <form className="space-y-4 sm:space-y-5">
+          <form onSubmit={handleRegister} className="space-y-4 sm:space-y-5">
 
             {/* NAMA */}
             <div className="min-w-0">
@@ -135,6 +180,9 @@ export default function RegisterPage() {
                 placeholder="Masukkan nama sesuai KTP"
                 className="form-input w-full min-w-0"
                 autoComplete="name"
+                value={nama}
+                onChange={(e) => setNama(e.target.value)}
+                required
               />
             </div>
 
@@ -150,6 +198,9 @@ export default function RegisterPage() {
                 maxLength={16}
                 placeholder="Masukkan 16 digit NIK"
                 className="form-input w-full min-w-0"
+                value={nik}
+                onChange={(e) => setNik(e.target.value)}
+                required
               />
             </div>
 
@@ -164,6 +215,9 @@ export default function RegisterPage() {
                 placeholder="contoh@email.com"
                 className="form-input w-full min-w-0"
                 autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
               />
             </div>
 
@@ -178,6 +232,9 @@ export default function RegisterPage() {
                 placeholder="08xxxxxxxxxx"
                 className="form-input w-full min-w-0"
                 autoComplete="tel"
+                value={telepon}
+                onChange={(e) => setTelepon(e.target.value)}
+                required
               />
             </div>
 
@@ -192,6 +249,9 @@ export default function RegisterPage() {
                 placeholder="Masukkan alamat sesuai domisili"
                 className="form-input w-full min-w-0 resize-none"
                 autoComplete="street-address"
+                value={alamat}
+                onChange={(e) => setAlamat(e.target.value)}
+                required
               />
             </div>
 
@@ -210,6 +270,8 @@ export default function RegisterPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   className="form-input w-full min-w-0 pr-24"
                   autoComplete="new-password"
+                  minLength={8}
+                  required
                 />
 
                 <button
@@ -260,6 +322,7 @@ export default function RegisterPage() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   className="form-input w-full min-w-0 pr-24"
                   autoComplete="new-password"
+                  required
                 />
 
                 <button
@@ -280,8 +343,8 @@ export default function RegisterPage() {
                   }`}
                 >
                   {password === confirmPassword
-                    ? "✓ Password cocok"
-                    : "✕ Password belum cocok"}
+                    ? "Password cocok"
+                    : "Password belum cocok"}
                 </p>
               )}
             </div>
@@ -291,6 +354,8 @@ export default function RegisterPage() {
               <input
                 id="agreement"
                 type="checkbox"
+                checked={agreement}
+                onChange={(e) => setAgreement(e.target.checked)}
                 className="mt-1 h-4 w-4 shrink-0 accent-blue-600"
               />
 
@@ -300,12 +365,20 @@ export default function RegisterPage() {
               </label>
             </div>
 
+            {/* PESAN */}
+            {pesan && (
+              <p className="text-sm font-semibold text-red-600">
+                {pesan}
+              </p>
+            )}
+
             {/* TOMBOL DAFTAR */}
             <button
-              type="button"
-              className="w-full rounded-xl bg-blue-600 py-3.5 font-bold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-700 sm:py-4"
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-xl bg-blue-600 py-3.5 font-bold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 sm:py-4"
             >
-              Daftar Akun →
+              {loading ? "Memproses..." : "Daftar Akun"}
             </button>
           </form>
 
