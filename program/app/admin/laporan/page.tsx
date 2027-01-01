@@ -52,7 +52,7 @@ const menuAdmin = [
 ];
 
 export default function AdminLaporanPage() {
-  const [selectedYear, setSelectedYear] = useState("2026");
+  const [selectedYear, setSelectedYear] = useState("2027");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const [data, setData] = useState<DataTahunan>({
@@ -258,6 +258,7 @@ export default function AdminLaporanPage() {
                 onChange={(e) => setSelectedYear(e.target.value)}
                 className="form-input w-full sm:w-40"
               >
+                <option value="2027">Tahun 2027</option>
                 <option value="2026">Tahun 2026</option>
                 <option value="2025">Tahun 2025</option>
                 <option value="2024">Tahun 2024</option>
