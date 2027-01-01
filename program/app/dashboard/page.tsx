@@ -2,6 +2,8 @@
 "use client";
 
 import Link from "next/link";
+import axios from "axios";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 const statistik = [
@@ -68,6 +70,18 @@ const menuNavigasi = [
 
 export default function DashboardPage() {
   const [sidebarTerbuka, setSidebarTerbuka] = useState(false);
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    try {
+      await axios.post("/api/auth/logout");
+      router.replace("/");
+      router.refresh();
+    } catch (error) {
+      console.error("Gagal logout:", error);
+      alert("Logout gagal. Silakan coba lagi.");
+    }
+  };
 
   const tutupSidebar = () => setSidebarTerbuka(false);
 
@@ -146,14 +160,13 @@ export default function DashboardPage() {
             Lainnya
           </p>
 
-          <Link
-            href="/"
-            onClick={tutupSidebar}
-            className="flex items-center gap-3 rounded-xl px-4 py-3 font-semibold text-red-500 transition hover:bg-red-50"
-          >
-            <span>↪</span>
-            Keluar
-          </Link>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex w-full items-center gap-3 rounded-xl px-4 py-3 font-semibold text-red-500 transition hover:bg-red-50"
+        >
+          Keluar
+        </button>
         </div>
 
         {/* PROFIL SIDEBAR */}
