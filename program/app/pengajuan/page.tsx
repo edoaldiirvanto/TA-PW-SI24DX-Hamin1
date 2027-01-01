@@ -61,7 +61,7 @@ function FormPengajuan() {
         setDaftarLayanan(hasil.data);
 
         const layanan = hasil.data.find(
-          (item: Layanan) => item.nama === layananTerpilih
+          (item: Layanan) => item.id === layananTerpilih
         );
 
         if (layanan) {

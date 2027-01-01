@@ -288,10 +288,8 @@ export default function LayananPage() {
                     </div>
                   </div>
 
-                  <Link
-                    href={`/pengajuan?layanan=${encodeURIComponent(item.nama)}`}
-                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-bold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100"
-                  >
+                  <Link 
+                  href={`/pengajuan?layanan=${encodeURIComponent(item.id)}`}>
                     Ajukan Surat
                   </Link>
                 </div>
