@@ -256,7 +256,7 @@ export default function AdminLaporanPage() {
               <button
                 type="button"
                 onClick={handlePrint}
-                className="btn-primary w-full sm:w-auto"
+                className="daisy-btn daisy-btn-primary w-full sm:w-auto"
               >
                 Cetak Laporan
               </button>
