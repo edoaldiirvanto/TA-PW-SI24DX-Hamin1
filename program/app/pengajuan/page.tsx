@@ -40,6 +40,17 @@ function FormPengajuan() {
   const [pesanPengajuan, setPesanPengajuan] = useState("");
   const router = useRouter();
 
+  const handleLogout = async () => {
+  try {
+    await axios.post("/api/auth/logout");
+    router.replace("/");
+    router.refresh();
+  } catch (error) {
+    console.error("Gagal logout:", error);
+    alert("Logout gagal. Silakan coba lagi.");
+  }
+};
+
  useEffect(() => {
   async function ambilLayanan() {
     try {
@@ -315,14 +326,14 @@ async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
             Lainnya
           </p>
 
-          <Link
-            href="/"
-            onClick={tutupSidebar}
-            className="flex items-center gap-3 rounded-xl px-4 py-3 font-semibold text-red-500 transition hover:bg-red-50"
-          >
-            <span>↪</span>
-            Keluar
-          </Link>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex w-full items-center gap-3 rounded-xl px-4 py-3 font-semibold text-red-500 transition hover:bg-red-50"
+        >
+          <span>↪</span>
+          Keluar
+        </button>
         </div>
 
         <div className="shrink-0 border-t border-slate-100 p-5">
