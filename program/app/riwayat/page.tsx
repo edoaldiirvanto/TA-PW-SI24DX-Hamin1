@@ -145,6 +145,19 @@ useEffect(() => {
       }
     };
 
+    const unduhDokumen = async (id: string) => {
+  try {
+    const response = await axios.get(
+      `/api/dokumen/${id}/download`
+    );
+
+    window.location.href = response.data.data.downloadUrl;
+  } catch (error) {
+    console.error("Gagal mengunduh dokumen:", error);
+    alert("Dokumen gagal diunduh. Silakan coba lagi.");
+  }
+};
+
   const tutupSidebar = () => setSidebarTerbuka(false);
 
   const daftarRiwayat = riwayat.filter((item) => {
