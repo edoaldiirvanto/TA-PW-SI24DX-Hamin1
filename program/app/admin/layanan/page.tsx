@@ -70,15 +70,32 @@ export default function KelolaLayananPage() {
   const totalAktif = layanan.filter((item) => item.aktif).length;
   const totalNonaktif = layanan.filter((item) => !item.aktif).length;
 
-  function ubahStatus(id: number) {
+  async function ubahStatus(id: string) {
+  const layananDipilih = layanan.find((item) => item.id === id);
+
+  if (!layananDipilih) {
+    return;
+  }
+
+  try {
+    const response = await api.patch(`/admin/layanan/${id}`, {
+      aktif: !layananDipilih.aktif,
+    });
+
     setLayanan((sebelumnya) =>
       sebelumnya.map((item) =>
-        item.id === id ? { ...item, aktif: !item.aktif } : item
+        item.id === id
+          ? { ...item, aktif: response.data.data.aktif }
+          : item
       )
     );
 
-    setPesan("Status layanan berhasil diperbarui dalam simulasi.");
+    setPesan(response.data.message);
+  } catch (error) {
+    console.error("Update status layanan error:", error);
+    setPesan("Gagal memperbarui status layanan.");
   }
+}
 
   function simpanPerubahan(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
