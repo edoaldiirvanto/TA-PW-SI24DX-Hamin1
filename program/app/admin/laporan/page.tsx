@@ -86,7 +86,14 @@ export default function AdminLaporanPage() {
   const [selectedYear, setSelectedYear] = useState("2026");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const data = dataTahunan[selectedYear];
+  const [data, setData] = useState<DataTahunan>({
+    total: 0,
+    selesai: 0,
+    diproses: 0,
+    menunggu: 0,
+    bulanan: Array(12).fill(0),
+    layanan: [],
+  });
 
   const statusData = [
     {
