@@ -6,37 +6,12 @@ import axios from "axios";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-  
-
-const pengajuan = [
-  {
-    nomor: "SR-2026-001",
-    layanan: "Surat Domisili",
-    tanggal: "15 Desember 2026",
-    status: "Diproses",
-    warna: "bg-yellow-50 text-yellow-700",
-  },
-  {
-    nomor: "SR-2026-002",
-    layanan: "Surat Keterangan Usaha",
-    tanggal: "12 Desember 2026",
-    status: "Selesai",
-    warna: "bg-green-50 text-green-700",
-  },
-  {
-    nomor: "SR-2026-003",
-    layanan: "Surat Pindah",
-    tanggal: "10 Desember 2026",
-    status: "Perlu Perbaikan",
-    warna: "bg-red-50 text-red-700",
-  },
-];
 
 const menuNavigasi = [
-  { href: "/dashboard", icon: "▦", label: "Dashboard" },
-  { href: "/layanan", icon: "📋", label: "Ajukan Surat" },
-  { href: "/riwayat", icon: "🕘", label: "Riwayat Pengajuan" },
-  { href: "/profil", icon: "👤", label: "Profil Saya" },
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/layanan", label: "Ajukan Surat" },
+  { href: "/riwayat", label: "Riwayat Pengajuan" },
+  { href: "/profil", label: "Profil Saya" },
 ];
 
 export default function DashboardPage() {
@@ -86,6 +61,19 @@ export default function DashboardPage() {
     perluPerbaikan: 0,
     });
 
+  const [pengajuanTerbaru, setPengajuanTerbaru] = useState<
+  {
+    id: string;
+    nomor: string;
+    keperluan: string;
+    status: string;
+    createdAt: string;
+    layanan: {
+      nama: string;
+    };
+  }[]
+>([]);
+
   useEffect(() => {
   const ambilPengajuan = async () => {
     try {
@@ -93,6 +81,7 @@ export default function DashboardPage() {
 
       if (response.data.success) {
         const data = response.data.data;
+        setPengajuanTerbaru(data.slice(0, 3));
 
         setStatistikData({
           total: data.length,
@@ -397,31 +386,58 @@ export default function DashboardPage() {
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-slate-100">
-                  {pengajuan.map((item) => (
+            <tbody className="divide-y divide-slate-100">
+                {pengajuanTerbaru.length > 0 ? (
+                  pengajuanTerbaru.map((item) => (
                     <tr
-                      key={item.nomor}
+                      key={item.id}
                       className="text-sm transition hover:bg-slate-50/70"
                     >
                       <td className="whitespace-nowrap px-6 py-5 font-bold text-slate-700">
                         {item.nomor}
                       </td>
                       <td className="whitespace-nowrap px-6 py-5 text-slate-600">
-                        {item.layanan}
+                        {item.layanan.nama}
                       </td>
                       <td className="whitespace-nowrap px-6 py-5 text-slate-500">
-                        {item.tanggal}
+                        {new Intl.DateTimeFormat("id-ID", {
+                          day: "numeric",
+                          month: "long",
+                          year: "numeric",
+                        }).format(new Date(item.createdAt))}
                       </td>
                       <td className="whitespace-nowrap px-6 py-5">
                         <span
-                          className={`inline-flex rounded-full px-3 py-1.5 text-xs font-bold ${item.warna}`}
+                          className={`inline-flex rounded-full px-3 py-1.5 text-xs font-bold ${
+                            item.status === "SELESAI"
+                              ? "bg-green-50 text-green-700"
+                              : item.status === "PERLU_REVISI"
+                                ? "bg-red-50 text-red-700"
+                                : "bg-yellow-50 text-yellow-700"
+                          }`}
                         >
-                          {item.status}
+                          {item.status === "MENUNGGU"
+                            ? "Menunggu"
+                            : item.status === "DIPROSES"
+                              ? "Diproses"
+                              : item.status === "SELESAI"
+                                ? "Selesai"
+                                : "Perlu Perbaikan"}
                         </span>
                       </td>
                     </tr>
-                  ))}
-                </tbody>
+                  ))
+                ) : (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="px-6 py-8 text-center text-sm text-slate-400"
+                    >
+                      Belum ada pengajuan.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
               </table>
             </div>
 
