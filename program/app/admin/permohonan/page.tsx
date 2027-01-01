@@ -439,10 +439,9 @@ export default function PermohonanAdminPage() {
 
           <div className="rounded-xl border border-blue-100 bg-blue-50 p-4">
             <p className="text-xs leading-6 text-blue-800 sm:text-sm">
-              <strong>Catatan:</strong> Data permohonan saat ini masih
-              menggunakan data simulasi frontend. Perubahan status hanya
-              tersimpan sementara selama halaman masih aktif dan akan
-              dihubungkan ke database pada tahap backend.
+              <strong>Catatan:</strong> Data permohonan diambil dari database.
+              Perubahan status akan tersimpan dan dapat dilihat kembali setelah
+              halaman dimuat ulang.
             </p>
           </div>
         </div>
