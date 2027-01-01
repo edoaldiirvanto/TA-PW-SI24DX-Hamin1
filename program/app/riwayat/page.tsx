@@ -151,7 +151,12 @@ useEffect(() => {
       `/api/dokumen/${id}/download`
     );
 
-    window.location.href = response.data.data.downloadUrl;
+    const link = document.createElement("a");
+    link.href = response.data.data.downloadUrl;
+    link.download = "";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   } catch (error) {
     console.error("Gagal mengunduh dokumen:", error);
     alert("Dokumen gagal diunduh. Silakan coba lagi.");
@@ -717,6 +722,13 @@ useEffect(() => {
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
                   {(dokumen.ukuran / 1024).toFixed(2)} KB
+                  <button
+                  type="button"
+                  onClick={() => unduhDokumen(dokumen.id)}
+                  className="mt-3 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-blue-700"
+                >
+                  Unduh Dokumen
+                </button>
                 </p>
               </div>
             ))
