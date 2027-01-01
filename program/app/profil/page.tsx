@@ -2,39 +2,102 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import axios from "axios";
+import { useEffect, useState } from "react";
 
 export default function ProfilPage() {
-  const [nama, setNama] = useState("Budi Santoso");
-  const [nik, setNik] = useState("1871041505900001");
-  const [email, setEmail] = useState("budi@gmail.com");
-  const [telepon, setTelepon] = useState("081234567890");
-  const [alamat, setAlamat] = useState(
-    "Jl. Merdeka No. 10, Bandar Lampung"
-  );
+  const [nama, setNama] = useState("");
+  const [nik, setNik] = useState("");
+  const [email, setEmail] = useState("");
+  const [telepon, setTelepon] = useState("");
+  const [alamat, setAlamat] = useState("");
 
   const [modeEdit, setModeEdit] = useState(false);
   const [pesan, setPesan] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [menyimpan, setMenyimpan] = useState(false);
 
   const [dataAwal, setDataAwal] = useState({
-    nama: "Budi Santoso",
-    nik: "1871041505900001",
-    email: "budi@gmail.com",
-    telepon: "081234567890",
-    alamat: "Jl. Merdeka No. 10, Bandar Lampung",
+    nama: "",
+    nik: "",
+    email: "",
+    telepon: "",
+    alamat: "",
   });
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    const ambilProfil = async () => {
+      try {
+        const response = await axios.get("/api/masyarakat/profil");
+        const data = response.data.data;
+
+        setNama(data.nama);
+        setNik(data.nik);
+        setEmail(data.email);
+        setTelepon(data.telepon);
+        setAlamat(data.alamat);
+
+        setDataAwal({
+          nama: data.nama,
+          nik: data.nik,
+          email: data.email,
+          telepon: data.telepon,
+          alamat: data.alamat,
+        });
+      } catch (error) {
+        console.error("Gagal mengambil profil:", error);
+        setPesan("Gagal mengambil data profil.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    ambilProfil();
+  }, []);
+
+  async function handleSubmit(e: { preventDefault: () => void }) {
     e.preventDefault();
+    setMenyimpan(true);
+    setPesan("");
 
-    if (nik.length !== 16) {
-      setPesan("NIK harus terdiri dari 16 digit angka.");
-      return;
+    try {
+      const response = await axios.put("/api/masyarakat/profil", {
+        nama,
+        telepon,
+        alamat,
+      });
+
+      const data = response.data.data;
+
+      setNama(data.nama);
+      setNik(data.nik);
+      setTelepon(data.telepon);
+      setAlamat(data.alamat);
+
+      setDataAwal({
+        nama: data.nama,
+        nik: data.nik,
+        email,
+        telepon: data.telepon,
+        alamat: data.alamat,
+      });
+
+      setModeEdit(false);
+      setPesan(response.data.message);
+    } catch (error) {
+      console.error("Gagal memperbarui profil:", error);
+
+      if (axios.isAxiosError(error)) {
+        setPesan(
+          error.response?.data?.message ||
+            "Gagal memperbarui profil."
+        );
+      } else {
+        setPesan("Terjadi kesalahan saat memperbarui profil.");
+      }
+    } finally {
+      setMenyimpan(false);
     }
-
-    setDataAwal({ nama, nik, email, telepon, alamat });
-    setModeEdit(false);
-    setPesan("Profil berhasil diperbarui dalam simulasi frontend.");
   }
 
   function handleBatal() {
@@ -87,7 +150,12 @@ export default function ProfilPage() {
         </div>
 
         {/* PROFILE CARD */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        {loading ? (
+          <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+            Memuat profil... Harap tunggu sebentar.
+          </div>
+        ) : (
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           {/* PROFILE HEADER */}
           <div className="border-b border-slate-100 bg-gradient-to-r from-blue-50 to-white p-5 sm:p-8">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
@@ -155,18 +223,13 @@ export default function ProfilPage() {
                     <input
                       id="nik"
                       type="text"
-                      inputMode="numeric"
-                      required
-                      minLength={16}
-                      maxLength={16}
                       value={nik}
-                      onChange={(e) => {
-                        setNik(e.target.value.replace(/\D/g, "").slice(0, 16));
-                        setPesan("");
-                      }}
-                      className="form-input w-full"
-                      placeholder="Masukkan 16 digit NIK"
+                      readOnly
+                      className="form-input w-full bg-slate-100"
                     />
+                    <p className="mt-1 text-xs text-slate-400">
+                      NIK tidak dapat diubah.
+                    </p>
                     <p className="mt-1 text-xs text-slate-400">
                       {nik.length}/16 digit
                     </p>
@@ -179,15 +242,13 @@ export default function ProfilPage() {
                     <input
                       id="email"
                       type="email"
-                      required
                       value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        setPesan("");
-                      }}
-                      className="form-input w-full"
-                      placeholder="contoh@email.com"
+                      readOnly
+                      className="form-input w-full bg-slate-100"
                     />
+                    <p className="mt-1 text-xs text-slate-400">
+                      Email tidak dapat diubah melalui halaman ini.
+                    </p>
                   </div>
 
                   <div>
@@ -236,18 +297,20 @@ export default function ProfilPage() {
                 <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end">
                   <button
                     type="button"
+                    disabled={menyimpan}
                     onClick={handleBatal}
                     className="w-full rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 sm:w-auto"
                   >
                     Batal
                   </button>
 
-                  <button
-                    type="submit"
-                    className="btn-primary w-full sm:w-auto"
-                  >
-                    Simpan Perubahan
-                  </button>
+                <button
+                  type="submit"
+                  disabled={menyimpan}
+                  className="btn-primary w-full sm:w-auto"
+                >
+                  {menyimpan ? "Menyimpan..." : "Simpan Perubahan"}
+                </button>   
                 </div>
               </form>
             ) : (
@@ -314,7 +377,7 @@ export default function ProfilPage() {
                     }}
                     className="btn-primary w-full sm:w-auto"
                   >
-                    ✎ Edit Profil
+                    Edit Profil
                   </button>
                 </div>
 
@@ -327,6 +390,8 @@ export default function ProfilPage() {
             )}
           </div>
         </div>
+        )}
+        
 
         {/* INFORMATION NOTE */}
         <div className="mt-6 rounded-2xl border border-blue-100 bg-blue-50 p-5 sm:p-6">
@@ -340,14 +405,14 @@ export default function ProfilPage() {
                 Informasi Penyimpanan Data
               </h3>
               <p className="mt-1 text-sm leading-6 text-blue-800">
-                Data profil saat ini masih menggunakan simulasi
-                frontend. Penyimpanan permanen akan dihubungkan
-                dengan database pada tahap pengembangan backend.
+                Data profil tersimpan pada database dan dapat
+                diperbarui melalui halaman ini.
               </p>
             </div>
           </div>
         </div>
       </section>
+      
 
       {/* FOOTER */}
       <footer className="mt-8 border-t border-slate-200 bg-white py-6">
