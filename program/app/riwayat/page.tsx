@@ -100,6 +100,23 @@ useEffect(() => {
           warna = "bg-orange-100 text-orange-700";
         }
 
+      const bukaDetail = async (id: string) => {
+        setPengajuanTerpilih(
+          riwayat.find((item) => item.id === id) || null
+        );
+        setDetailPengajuan(null);
+        setSedangMemuatDetail(true);
+
+        try {
+          const response = await axios.get(`/api/pengajuan/${id}`);
+          setDetailPengajuan(response.data.data);
+        } catch (error) {
+          console.error("Gagal mengambil detail pengajuan:", error);
+        } finally {
+          setSedangMemuatDetail(false);
+        }
+};
+
         return {
           id: item.id,
           nomor: item.nomor,
