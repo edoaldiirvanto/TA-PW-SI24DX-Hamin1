@@ -325,7 +325,7 @@ export default function AdminLaporanPage() {
           </div>
 
           {!loading && !error && data.total === 0 && (
-            <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-500">
+            <p className=" daisy-alert text-sm bg-red-600 text-white">
               Belum ada data permohonan untuk tahun {selectedYear}.
             </p>
           )}
