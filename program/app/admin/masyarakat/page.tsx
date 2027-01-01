@@ -2,55 +2,19 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import api from "@/lib/api/axios";
 
-const dataMasyarakat = [
-  {
-    nik: "1871041505900001",
-    nama: "Andi Saputra",
-    email: "andi@gmail.com",
-    telepon: "081234567801",
-    alamat: "Jl. Merdeka No. 10, Bandar Lampung",
-    tanggal: "10 Desember 2026",
-    pengajuan: 3,
-  },
-  {
-    nik: "1871041505900002",
-    nama: "Siti Rahmawati",
-    email: "siti@gmail.com",
-    telepon: "081234567802",
-    alamat: "Jl. Pahlawan No. 12, Bandar Lampung",
-    tanggal: "11 Desember 2026",
-    pengajuan: 5,
-  },
-  {
-    nik: "1871041505900003",
-    nama: "Dimas Pratama",
-    email: "dimas@gmail.com",
-    telepon: "081234567803",
-    alamat: "Jl. Melati No. 5, Bandar Lampung",
-    tanggal: "12 Desember 2026",
-    pengajuan: 2,
-  },
-  {
-    nik: "1871041505900004",
-    nama: "Rina Amelia",
-    email: "rina@gmail.com",
-    telepon: "081234567804",
-    alamat: "Jl. Kenanga No. 8, Bandar Lampung",
-    tanggal: "13 Desember 2026",
-    pengajuan: 4,
-  },
-  {
-    nik: "1871041505900005",
-    nama: "Rudi Hartono",
-    email: "rudi@gmail.com",
-    telepon: "081234567805",
-    alamat: "Jl. Diponegoro No. 15, Bandar Lampung",
-    tanggal: "14 Desember 2026",
-    pengajuan: 1,
-  },
-];
+type Masyarakat = {
+  id: string;
+  nik: string;
+  nama: string;
+  email: string;
+  telepon: string;
+  alamat: string;
+  tanggal: string;
+  pengajuan: number;
+};
 
 const menuAdmin = [
   { href: "/admin", label: "Dashboard", icon: "📊" },
@@ -61,28 +25,72 @@ const menuAdmin = [
 ];
 
 export default function MasyarakatAdminPage() {
+  const [dataMasyarakat, setDataMasyarakat] = useState<Masyarakat[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [pencarian, setPencarian] = useState("");
-  const [detail, setDetail] = useState<
-    (typeof dataMasyarakat)[number] | null
-  >(null);
+  const [detail, setDetail] = useState<Masyarakat | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const hasilFilter = useMemo(() => {
-    const kataKunci = pencarian.toLowerCase().trim();
-
-    return dataMasyarakat.filter(
-      (item) =>
-        item.nama.toLowerCase().includes(kataKunci) ||
-        item.nik.includes(kataKunci) ||
-        item.email.toLowerCase().includes(kataKunci) ||
-        item.alamat.toLowerCase().includes(kataKunci)
-    );
-  }, [pencarian]);
-
+  const kataKunci = pencarian.toLowerCase().trim();
   const totalPengajuan = dataMasyarakat.reduce(
-    (total, item) => total + item.pengajuan,
-    0
+  (total, item) => total + item.pengajuan,
+  0
+);
+  const hasilFilter = dataMasyarakat.filter((item) => {
+  const kataKunci = pencarian.toLowerCase().trim();
+
+  return (
+    item.nama.toLowerCase().includes(kataKunci) ||
+    item.nik.includes(kataKunci) ||
+    item.email.toLowerCase().includes(kataKunci) ||
+    item.alamat.toLowerCase().includes(kataKunci)
   );
+});
+
+useEffect(() => {
+  const getMasyarakat = async () => {
+    try {
+      const response = await api.get("/admin/masyarakat?halaman=1&batas=100");
+
+      const data = response.data.data.map((item: {
+        id: string;
+        email: string;
+        createdAt: string;
+        profil: {
+          nama: string;
+          nik: string;
+          telepon: string;
+          alamat: string;
+        } | null;
+        totalPengajuan: number;
+      }) => ({
+        id: item.id,
+        nama: item.profil?.nama ?? item.email,
+        nik: item.profil?.nik ?? "-",
+        email: item.email,
+        telepon: item.profil?.telepon ?? "-",
+        alamat: item.profil?.alamat ?? "-",
+        tanggal: new Date(item.createdAt).toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        }),
+        pengajuan: item.totalPengajuan,
+      }));
+
+      setDataMasyarakat(data);
+    } catch (error) {
+      console.error("Get admin masyarakat error:", error);
+      setError("Gagal memuat data masyarakat.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  getMasyarakat();
+}, []);
+
 
   return (
     <main className="min-h-screen bg-slate-50">
