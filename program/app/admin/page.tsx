@@ -51,6 +51,10 @@ export default function AdminPage() {
   ]);
 
   const [permohonan, setPermohonan] = useState<Permohonan[]>([]);
+  const [admin, setAdmin] = useState({
+  nama: "Admin Desa",
+  email: "",
+});
 
     useEffect(() => {
     const getStatistik = async () => {
@@ -97,6 +101,23 @@ export default function AdminPage() {
   };
 
   getPermohonan();
+}, []);
+
+  useEffect(() => {
+  const getAdmin = async () => {
+    try {
+      const response = await api.get("/auth/me");
+
+      setAdmin({
+        nama: response.data.user.nama ?? "Admin Desa",
+        email: response.data.user.email,
+      });
+    } catch (error) {
+      console.error("Get admin error:", error);
+    }
+  };
+
+  getAdmin();
 }, []);
 
 
@@ -170,11 +191,11 @@ export default function AdminPage() {
 
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-800">
-              A
+              {admin.nama.charAt(0).toUpperCase()}
             </div>
             <div>
-              <p className="text-sm font-bold text-slate-800">Admin Desa</p>
-              <p className="text-xs text-slate-500">Administrator</p>
+              <p className="text-sm font-bold text-slate-800">{admin.nama}</p>
+              <p className="text-xs text-slate-500">{admin.email}</p>
             </div>
           </div>
         </header>
