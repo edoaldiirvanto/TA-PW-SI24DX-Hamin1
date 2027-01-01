@@ -26,6 +26,14 @@ const menuAdmin = [
 
 export default function MasyarakatAdminPage() {
   const [dataMasyarakat, setDataMasyarakat] = useState<Masyarakat[]>([]);
+  const [editMode, setEditMode] = useState(false);
+  const [formEdit, setFormEdit] = useState({
+    nama: "",
+    telepon: "",
+    alamat: "",
+  });
+  const [simpanLoading, setSimpanLoading] = useState(false);
+  const [simpanError, setSimpanError] = useState("");
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -115,6 +123,57 @@ const lihatDetail = async (masyarakat: Masyarakat) => {
     setDetailError("Gagal memuat detail masyarakat.");
   } finally {
     setDetailLoading(false);
+  }
+};
+
+const mulaiEdit = () => {
+  if (!detail) return;
+
+  setFormEdit({
+    nama: detail.nama,
+    telepon: detail.telepon,
+    alamat: detail.alamat,
+  });
+
+  setSimpanError("");
+  setEditMode(true);
+};
+
+const simpanEdit = async () => {
+  if (!detail) return;
+
+  setSimpanLoading(true);
+  setSimpanError("");
+
+  try {
+    const response = await api.patch(
+      `/admin/masyarakat/${detail.id}`,
+      formEdit
+    );
+
+    const profil = response.data.data.profil;
+
+    const dataBaru = {
+      ...detail,
+      nama: profil.nama,
+      telepon: profil.telepon,
+      alamat: profil.alamat,
+    };
+
+    setDetail(dataBaru);
+
+    setDataMasyarakat((dataSebelumnya) =>
+      dataSebelumnya.map((item) =>
+        item.id === detail.id ? dataBaru : item
+      )
+    );
+
+    setEditMode(false);
+  } catch (error) {
+    console.error("Update masyarakat error:", error);
+    setSimpanError("Gagal menyimpan perubahan data masyarakat.");
+  } finally {
+    setSimpanLoading(false);
   }
 };
 
@@ -431,97 +490,173 @@ const lihatDetail = async (masyarakat: Masyarakat) => {
       </section>
 
       {/* MODAL DETAIL MASYARAKAT */}
-      {detail && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm"
-          onClick={() => setDetail(null)}
-        >
-          <div
-            className="my-auto w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
-              <div>
-                <h3 className="text-lg font-extrabold text-slate-900">
-                  Detail Masyarakat
-                </h3>
-                <p className="mt-1 text-xs text-slate-500">
-                  Informasi lengkap akun warga
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setDetail(null)}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-500 transition hover:bg-slate-200 hover:text-slate-900"
-                aria-label="Tutup detail"
-              >
-                ×
-              </button>
-            </div>
-
-            <div className="max-h-[65vh] space-y-5 overflow-y-auto p-6">
-              {detailLoading && (
-                <p className="rounded-lg bg-blue-50 p-3 text-sm text-blue-700">
-                  Memuat detail masyarakat...
-                </p>
-              )}
-
-              {detailError && (
-                <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
-                  {detailError}
-                </p>
-              )}
-              <div className="flex items-center gap-4 rounded-xl bg-blue-50 p-4">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-xl font-extrabold text-blue-700">
-                  {detail.nama.charAt(0)}
-                </div>
-                <div className="min-w-0">
-                  <p className="font-bold text-slate-900">
-                    {detail.nama}
-                  </p>
-                  <p className="break-all text-sm text-slate-500">
-                    {detail.email}
-                  </p>
-                </div>
-              </div>
-
-              {[
-                { label: "NIK", value: detail.nik },
-                { label: "Nomor Telepon", value: detail.telepon },
-                { label: "Alamat", value: detail.alamat },
-                { label: "Tanggal Registrasi", value: detail.tanggal },
-                {
-                  label: "Jumlah Pengajuan",
-                  value: `${detail.pengajuan} Pengajuan`,
-                },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className="border-b border-slate-100 pb-4 last:border-0"
-                >
-                  <p className="text-xs font-medium text-slate-400">
-                    {item.label}
-                  </p>
-                  <p className="mt-1 break-words text-sm font-semibold text-slate-800">
-                    {item.value}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="border-t border-slate-100 p-5">
-              <button
-                type="button"
-                onClick={() => setDetail(null)}
-                className="btn-primary w-full"
-              >
-                Tutup Detail
-              </button>
-            </div>
-          </div>
+      
+{detail && (
+  <div
+    className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm"
+    onClick={() => setDetail(null)}
+  >
+    <div
+      className="my-auto w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+        <div>
+          <h3 className="text-lg font-extrabold text-slate-900">
+            {editMode ? "Edit Data Masyarakat" : "Detail Masyarakat"}
+          </h3>
+          <p className="mt-1 text-xs text-slate-500">
+            Informasi akun warga
+          </p>
         </div>
-      )}
+
+        <button
+          type="button"
+          onClick={() => {
+            setDetail(null);
+            setEditMode(false);
+          }}
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-500 transition hover:bg-slate-200 hover:text-slate-900"
+          aria-label="Tutup detail"
+        >
+          ×
+        </button>
+      </div>
+
+      <div className="max-h-[65vh] space-y-5 overflow-y-auto p-6">
+        {!editMode ? (
+          <>
+            {detailLoading && (
+              <p className="rounded-lg bg-blue-50 p-3 text-sm text-blue-700">
+                Memuat detail masyarakat...
+              </p>
+            )}
+
+            {detailError && (
+              <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                {detailError}
+              </p>
+            )}
+
+            <div className="flex items-center gap-4 rounded-xl bg-blue-50 p-4">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-xl font-extrabold text-blue-700">
+                {detail.nama.charAt(0)}
+              </div>
+              <div className="min-w-0">
+                <p className="font-bold text-slate-900">
+                  {detail.nama}
+                </p>
+                <p className="break-all text-sm text-slate-500">
+                  {detail.email}
+                </p>
+              </div>
+            </div>
+
+            {[
+              { label: "NIK", value: detail.nik },
+              { label: "Nomor Telepon", value: detail.telepon },
+              { label: "Alamat", value: detail.alamat },
+              { label: "Tanggal Registrasi", value: detail.tanggal },
+              {
+                label: "Jumlah Pengajuan",
+                value: `${detail.pengajuan} Pengajuan`,
+              },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="border-b border-slate-100 pb-4 last:border-0"
+              >
+                <p className="text-xs font-medium text-slate-400">
+                  {item.label}
+                </p>
+                <p className="mt-1 break-words text-sm font-semibold text-slate-800">
+                  {item.value}
+                </p>
+              </div>
+            ))}
+          </>
+        ) : (
+          <div className="space-y-4">
+            {[
+              { label: "Nama Lengkap", field: "nama" as const },
+              { label: "Nomor Telepon", field: "telepon" as const },
+              { label: "Alamat", field: "alamat" as const },
+            ].map((item) => (
+              <div key={item.field}>
+                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  {item.label}
+                </label>
+                <input
+                  type="text"
+                  value={formEdit[item.field]}
+                  onChange={(e) =>
+                    setFormEdit({
+                      ...formEdit,
+                      [item.field]: e.target.value,
+                    })
+                  }
+                  className="form-input w-full"
+                />
+              </div>
+            ))}
+
+            {simpanError && (
+              <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                {simpanError}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="border-t border-slate-100 p-5">
+        {!editMode ? (
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={() => setDetail(null)}
+              className="btn-secondary flex-1"
+            >
+              Tutup Detail
+            </button>
+
+            <button
+              type="button"
+              onClick={mulaiEdit}
+              disabled={detailLoading}
+              className="btn-primary flex-1"
+            >
+              Edit Data
+            </button>
+          </div>
+        ) : (
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setEditMode(false);
+                setSimpanError("");
+              }}
+              disabled={simpanLoading}
+              className="flex-1 rounded-lg border border-slate-300 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Batal
+            </button>
+
+            <button
+              type="button"
+              onClick={simpanEdit}
+              disabled={simpanLoading}
+              className="btn-primary flex-1"
+            >
+              {simpanLoading ? "Menyimpan..." : "Simpan Perubahan"}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+)}
     </main>
   );
 }
