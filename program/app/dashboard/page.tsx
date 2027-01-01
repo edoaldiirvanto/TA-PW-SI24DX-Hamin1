@@ -4,7 +4,7 @@
 import Link from "next/link";
 import axios from "axios";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const statistik = [
   {
@@ -82,6 +82,31 @@ export default function DashboardPage() {
       alert("Logout gagal. Silakan coba lagi.");
     }
   };
+
+  const [namaMasyarakat, setNamaMasyarakat] = useState("Masyarakat");
+
+  useEffect(() => {
+    const ambilProfil = async () => {
+      try {
+        const response = await axios.get("/api/masyarakat/profil");
+
+        if (response.data.success) {
+          setNamaMasyarakat(response.data.data.nama);
+        }
+      } catch (error) {
+        console.error("Gagal mengambil profil masyarakat:", error);
+      }
+    };
+
+    ambilProfil();
+  }, []);
+
+  const inisialNama = namaMasyarakat
+    .split(" ")
+    .map((kata) => kata[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   const tutupSidebar = () => setSidebarTerbuka(false);
 
@@ -173,11 +198,11 @@ export default function DashboardPage() {
         <div className="shrink-0 border-t border-slate-100 p-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 font-extrabold text-blue-700">
-              JD
+              {inisialNama}
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-slate-800">
-                John Doe
+                {namaMasyarakat}
               </p>
               <p className="text-xs text-slate-400">Masyarakat</p>
             </div>
@@ -225,12 +250,12 @@ export default function DashboardPage() {
               <div className="flex items-center gap-2 border-l border-slate-200 pl-3 sm:gap-3 sm:pl-4">
                 <div className="hidden text-right sm:block">
                   <p className="text-sm font-bold text-slate-800">
-                    John Doe
+                    {namaMasyarakat}
                   </p>
                   <p className="text-xs text-slate-400">Masyarakat</p>
                 </div>
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 font-extrabold text-blue-700">
-                  JD
+                  {inisialNama}
                 </div>
               </div>
             </div>
@@ -249,7 +274,7 @@ export default function DashboardPage() {
                 Selamat datang kembali,
               </p>
               <h1 className="mt-2 break-words text-2xl font-extrabold sm:text-3xl">
-                Halo, John Doe! 👋
+                Halo, {namaMasyarakat}!
               </h1>
               <p className="mt-3 text-sm leading-7 text-blue-100">
                 Kelola kebutuhan administrasi desa Anda melalui E-SURAT DESA.
