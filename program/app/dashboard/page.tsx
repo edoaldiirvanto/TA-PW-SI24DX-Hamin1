@@ -6,36 +6,7 @@ import axios from "axios";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-const statistik = [
-  {
-    label: "Total Pengajuan",
-    jumlah: "05",
-    keterangan: "Seluruh permohonan",
-    icon: "📋",
-    warna: "bg-blue-50 text-blue-600",
-  },
-  {
-    label: "Dalam Proses",
-    jumlah: "02",
-    keterangan: "Sedang diperiksa",
-    icon: "⏳",
-    warna: "bg-yellow-50 text-yellow-600",
-  },
-  {
-    label: "Selesai",
-    jumlah: "02",
-    keterangan: "Surat telah diterbitkan",
-    icon: "✓",
-    warna: "bg-green-50 text-green-600",
-  },
-  {
-    label: "Perlu Perbaikan",
-    jumlah: "01",
-    keterangan: "Periksa kembali dokumen",
-    icon: "⚠️",
-    warna: "bg-red-50 text-red-600",
-  },
-];
+  
 
 const pengajuan = [
   {
@@ -108,8 +79,73 @@ export default function DashboardPage() {
     .slice(0, 2)
     .toUpperCase();
 
-  const tutupSidebar = () => setSidebarTerbuka(false);
+  const [statistikData, setStatistikData] = useState({
+    total: 0,
+    dalamProses: 0,
+    selesai: 0,
+    perluPerbaikan: 0,
+    });
 
+  useEffect(() => {
+  const ambilPengajuan = async () => {
+    try {
+      const response = await axios.get("/api/pengajuan");
+
+      if (response.data.success) {
+        const data = response.data.data;
+
+        setStatistikData({
+          total: data.length,
+          dalamProses: data.filter(
+            (item: { status: string }) =>
+              item.status === "MENUNGGU" ||
+              item.status === "DIPROSES",
+          ).length,
+          selesai: data.filter(
+            (item: { status: string }) => item.status === "SELESAI",
+          ).length,
+          perluPerbaikan: data.filter(
+            (item: { status: string }) =>
+              item.status === "PERLU_REVISI",
+          ).length,
+        });
+      }
+    } catch (error) {
+      console.error("Gagal mengambil statistik pengajuan:", error);
+    }
+  };
+
+  ambilPengajuan();
+}, []);
+
+    const statistik = [
+    {
+      label: "Total Pengajuan",
+      jumlah: statistikData.total,
+      keterangan: "Seluruh permohonan",
+      warna: "bg-blue-50 text-blue-600",
+    },
+    {
+      label: "Dalam Proses",
+      jumlah: statistikData.dalamProses,
+      keterangan: "Sedang diperiksa",
+      warna: "bg-yellow-50 text-yellow-600",
+    },
+    {
+      label: "Selesai",
+      jumlah: statistikData.selesai,
+      keterangan: "Surat telah diterbitkan",
+      warna: "bg-green-50 text-green-600",
+    },
+    {
+      label: "Perlu Perbaikan",
+      jumlah: statistikData.perluPerbaikan,
+      keterangan: "Periksa kembali dokumen",
+      warna: "bg-red-50 text-red-600",
+    },
+  ];
+
+  const tutupSidebar = () => setSidebarTerbuka(false);
   return (
     <main className="min-h-screen overflow-x-hidden bg-slate-50">
       {/* OVERLAY SIDEBAR MOBILE */}
@@ -175,7 +211,6 @@ export default function DashboardPage() {
                     : "font-semibold text-slate-600 hover:bg-slate-50 hover:text-blue-600"
                 }`}
               >
-                <span className="shrink-0">{item.icon}</span>
                 <span className="truncate">{item.label}</span>
               </Link>
             ))}
@@ -311,13 +346,7 @@ export default function DashboardPage() {
                     <p className="min-w-0 text-sm font-semibold text-slate-500">
                       {item.label}
                     </p>
-                    <span
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ${item.warna}`}
-                    >
-                      {item.icon}
-                    </span>
-                  </div>
-
+                    </div>
                   <h3 className="mt-5 text-3xl font-extrabold text-slate-900">
                     {item.jumlah}
                   </h3>
