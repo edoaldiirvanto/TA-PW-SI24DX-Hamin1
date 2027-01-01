@@ -649,13 +649,51 @@ useEffect(() => {
           {detailPengajuan.catatan || "Belum ada catatan dari admin."}
         </p>
       </div>
-    </>
-  ) : (
-    <p className="py-6 text-center text-sm text-red-500">
-      Detail pengajuan gagal dimuat.
-    </p>
-  )}
-</div>
+      <div>
+        <p className="text-xs font-bold text-slate-500">
+          Riwayat Status
+        </p>
+
+        <div className="mt-3 space-y-4">
+          {detailPengajuan.riwayat.map((item, index) => {
+            let status = "Menunggu";
+
+            if (item.status === "DIPROSES") {
+              status = "Diproses";
+            } else if (item.status === "SELESAI") {
+              status = "Selesai";
+            } else if (item.status === "PERLU_REVISI") {
+              status = "Perlu Revisi";
+            }
+
+            return (
+              <div key={index} className="border-l-2 border-blue-200 pl-4">
+                <p className="text-sm font-bold text-slate-800">
+                  {status}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  {new Date(item.createdAt).toLocaleString("id-ID", {
+                    dateStyle: "long",
+                    timeStyle: "short",
+                  })}
+                </p>
+                {item.catatan && (
+                  <p className="mt-1 text-sm text-slate-600">
+                    {item.catatan}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+          </>
+        ) : (
+          <p className="py-6 text-center text-sm text-red-500">
+            Detail pengajuan gagal dimuat.
+          </p>
+        )}
+      </div>
             <button
               type="button"
               onClick={() => setPengajuanTerpilih(null)}
