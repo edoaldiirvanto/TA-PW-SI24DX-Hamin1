@@ -2,11 +2,17 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import api from "@/lib/api/axios";
 
-type StatusPermohonan = "Menunggu" | "Diproses" | "Selesai" | "Perlu Revisi";
+type StatusPermohonan =
+  | "MENUNGGU"
+  | "DIPROSES"
+  | "SELESAI"
+  | "PERLU_REVISI";
 
 type Permohonan = {
+  id: string;
   nomor: string;
   nama: string;
   nik: string;
@@ -16,79 +22,83 @@ type Permohonan = {
   catatan: string;
 };
 
-const dataAwal: Permohonan[] = [
-  {
-    nomor: "SR-2026-021",
-    nama: "Andi Saputra",
-    nik: "1871041505900001",
-    layanan: "Surat Keterangan Domisili",
-    tanggal: "16 Desember 2026",
-    status: "Menunggu",
-    catatan: "",
-  },
-  {
-    nomor: "SR-2026-020",
-    nama: "Siti Rahmawati",
-    nik: "1871041505900002",
-    layanan: "Surat Keterangan Usaha",
-    tanggal: "16 Desember 2026",
-    status: "Diproses",
-    catatan: "",
-  },
-  {
-    nomor: "SR-2026-019",
-    nama: "Dimas Pratama",
-    nik: "1871041505900003",
-    layanan: "Surat Keterangan Pindah",
-    tanggal: "15 Desember 2026",
-    status: "Selesai",
-    catatan: "",
-  },
-  {
-    nomor: "SR-2026-018",
-    nama: "Rina Amelia",
-    nik: "1871041505900004",
-    layanan: "Surat Keterangan Tidak Mampu",
-    tanggal: "15 Desember 2026",
-    status: "Perlu Revisi",
-    catatan: "Mohon lengkapi dokumen pendukung.",
-  },
-  {
-    nomor: "SR-2026-017",
-    nama: "Rudi Hartono",
-    nik: "1871041505900005",
-    layanan: "Surat Keterangan Kelahiran",
-    tanggal: "14 Desember 2026",
-    status: "Menunggu",
-    catatan: "",
-  },
-];
+
 
 const warnaStatus: Record<StatusPermohonan, string> = {
-  Menunggu: "bg-orange-100 text-orange-700",
-  Diproses: "bg-blue-100 text-blue-700",
-  Selesai: "bg-green-100 text-green-700",
-  "Perlu Revisi": "bg-red-100 text-red-700",
+  MENUNGGU: "bg-orange-100 text-orange-700",
+  DIPROSES: "bg-blue-100 text-blue-700",
+  SELESAI: "bg-green-100 text-green-700",
+  PERLU_REVISI: "bg-red-100 text-red-700",
 };
 
 const menuAdmin = [
-  { href: "/admin", label: "Dashboard", icon: "📊" },
-  { href: "/admin/permohonan", label: "Data Permohonan", icon: "📋" },
-  { href: "/admin/masyarakat", label: "Data Masyarakat", icon: "👥" },
-  { href: "/admin/layanan", label: "Kelola Layanan", icon: "📄" },
-  { href: "/admin/laporan", label: "Laporan", icon: "📈" },
+  { href: "/admin", label: "Dashboard"},
+  { href: "/admin/permohonan", label: "Data Permohonan"},
+  { href: "/admin/masyarakat", label: "Data Masyarakat"},
+  { href: "/admin/layanan", label: "Kelola Layanan"},
+  { href: "/admin/laporan", label: "Laporan"},
 ];
 
 export default function PermohonanAdminPage() {
-  const [dataPermohonan, setDataPermohonan] = useState(dataAwal);
+  const [dataPermohonan, setDataPermohonan] = useState<Permohonan[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [pencarian, setPencarian] = useState("");
   const [filterStatus, setFilterStatus] = useState("Semua");
   const [detail, setDetail] = useState<Permohonan | null>(null);
   const [sidebarTerbuka, setSidebarTerbuka] = useState(false);
   const [modeEdit, setModeEdit] = useState(false);
-  const [statusBaru, setStatusBaru] = useState<StatusPermohonan>("Menunggu");
+  const [statusBaru, setStatusBaru] = useState<StatusPermohonan>("MENUNGGU");
   const [catatanBaru, setCatatanBaru] = useState("");
   const [pesan, setPesan] = useState("");
+
+  useEffect(() => {
+  const getPermohonan = async () => {
+    try {
+      const response = await api.get("/admin/pengajuan");
+
+      const data = response.data.data.map((item: {
+        id: string;
+        nomor: string;
+        status: StatusPermohonan;
+        catatan: string | null;
+        createdAt: string;
+        user: {
+          email: string;
+          profil: {
+            nama: string;
+            nik: string;
+          } | null;
+        };
+        layanan: {
+          nama: string;
+        };
+      }) => ({
+        id: item.id,
+        nomor: item.nomor,
+        nama: item.user.profil?.nama ?? item.user.email,
+        nik: item.user.profil?.nik ?? "-",
+        layanan: item.layanan.nama,
+        tanggal: new Date(item.createdAt).toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        }),
+        status: item.status,
+        catatan: item.catatan ?? "",
+      }));
+
+      setDataPermohonan(data);
+    } catch (error) {
+      console.error("Get admin pengajuan error:", error);
+      setError("Gagal memuat data permohonan.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  getPermohonan();
+}, []);
 
   const hasilFilter = useMemo(() => {
     return dataPermohonan.filter((item) => {
@@ -108,11 +118,11 @@ export default function PermohonanAdminPage() {
   }, [dataPermohonan, pencarian, filterStatus]);
 
   const statistik = [
-    { label: "Semua Permohonan", status: "Semua", icon: "📋", warna: "blue" },
-    { label: "Menunggu", status: "Menunggu", icon: "⏳", warna: "orange" },
-    { label: "Diproses", status: "Diproses", icon: "⚙️", warna: "indigo" },
-    { label: "Selesai", status: "Selesai", icon: "✓", warna: "green" },
-    { label: "Perlu Revisi", status: "Perlu Revisi", icon: "!", warna: "red" },
+    { label: "Semua Permohonan", status: "Semua", warna: "blue" },
+    { label: "Menunggu", status: "MENUNGGU", warna: "orange" },
+    { label: "Diproses", status: "DIPROSES", warna: "indigo" },
+    { label: "Selesai", status: "SELESAI", warna: "green" },
+    { label: "Perlu Revisi", status: "PERLU_REVISI", warna: "red" },
   ];
 
   function bukaDetail(item: Permohonan) {
@@ -124,7 +134,7 @@ export default function PermohonanAdminPage() {
   }
 
   function simpanPerubahan() {
-    if (statusBaru === "Perlu Revisi" && !catatanBaru.trim()) {
+    if (statusBaru === "PERLU_REVISI" && !catatanBaru.trim()) {
       setPesan("Mohon isi catatan revisi untuk pemohon.");
       return;
     }
@@ -195,7 +205,6 @@ export default function PermohonanAdminPage() {
                   : "text-slate-300 hover:bg-slate-800 hover:text-white"
               }`}
             >
-              <span>{menu.icon}</span>
               {menu.label}
             </Link>
           ))}
@@ -250,12 +259,13 @@ export default function PermohonanAdminPage() {
           {/* STATISTICS */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
             {statistik.map((item) => {
-              const jumlah =
-                item.status === "Semua"
-                  ? dataPermohonan.length
-                  : dataPermohonan.filter(
-                      (data) => data.status === item.status
-                    ).length;
+              const jumlah = (status: string) => {
+                if (status === "Semua") {
+                  return dataPermohonan.length;
+                }
+
+                return dataPermohonan.filter((item) => item.status === status).length;
+              };
 
               return (
                 <button
@@ -272,11 +282,10 @@ export default function PermohonanAdminPage() {
                     <p className="text-xs font-semibold leading-5 text-slate-500 sm:text-sm">
                       {item.label}
                     </p>
-                    <span className="text-lg">{item.icon}</span>
                   </div>
 
                   <p className="mt-3 text-2xl font-extrabold text-slate-900 sm:text-3xl">
-                    {jumlah}
+                    {jumlah(item.status)}
                   </p>
                 </button>
               );
@@ -308,10 +317,10 @@ export default function PermohonanAdminPage() {
                   className="form-input w-full md:w-56"
                 >
                   <option value="Semua">Semua Status</option>
-                  <option value="Menunggu">Menunggu</option>
-                  <option value="Diproses">Diproses</option>
-                  <option value="Selesai">Selesai</option>
-                  <option value="Perlu Revisi">Perlu Revisi</option>
+                  <option value="MENUNGGU">Menunggu</option>
+                  <option value="DIPROSES">Diproses</option>
+                  <option value="SELESAI">Selesai</option>
+                  <option value="PERLU_REVISI">Perlu Revisi</option>
                 </select>
               </div>
             </div>
@@ -518,10 +527,10 @@ export default function PermohonanAdminPage() {
                       }
                       className="form-input w-full"
                     >
-                      <option value="Menunggu">Menunggu</option>
-                      <option value="Diproses">Diproses</option>
-                      <option value="Selesai">Selesai</option>
-                      <option value="Perlu Revisi">Perlu Revisi</option>
+                      <option value="MENUNGGU">Menunggu</option>
+                      <option value="DIPROSES">Diproses</option>
+                      <option value="SELESAI">Selesai</option>
+                      <option value="PERLU_REVISI">Perlu Revisi</option>
                     </select>
                   </div>
 
