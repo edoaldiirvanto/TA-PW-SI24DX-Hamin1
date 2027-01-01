@@ -439,7 +439,7 @@ export default function AdminLaporanPage() {
                       <div
                         className={`h-full rounded-full ${item.color}`}
                         style={{
-                          width: `${(item.total / data.total) * 100}%`,
+                          width: `${data.total > 0 ? (item.total / data.total) * 100 : 0}%`,
                         }}
                       />
                     </div>
