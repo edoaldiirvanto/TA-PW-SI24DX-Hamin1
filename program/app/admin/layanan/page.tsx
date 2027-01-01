@@ -97,18 +97,35 @@ export default function KelolaLayananPage() {
   }
 }
 
-  function simpanPerubahan(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function simpanPerubahan(e: React.FormEvent<HTMLFormElement>) {
+  e.preventDefault();
 
-    if (!edit) return;
+  if (!edit) return;
+
+  try {
+    const response = await api.patch(
+      `/admin/layanan/${edit.id}`,
+      {
+        nama: edit.nama,
+        deskripsi: edit.deskripsi,
+        estimasi: edit.estimasi,
+        persyaratan: edit.persyaratan,
+      }
+    );
 
     setLayanan((sebelumnya) =>
-      sebelumnya.map((item) => (item.id === edit.id ? edit : item))
+      sebelumnya.map((item) =>
+        item.id === edit.id ? response.data.data : item
+      )
     );
 
     setEdit(null);
-    setPesan("Informasi layanan berhasil diperbarui dalam simulasi.");
+    setPesan(response.data.message);
+  } catch (error) {
+    console.error("Update admin layanan error:", error);
+    setPesan("Gagal memperbarui informasi layanan.");
   }
+}
 
   return (
     <main className="min-h-screen bg-slate-50">
