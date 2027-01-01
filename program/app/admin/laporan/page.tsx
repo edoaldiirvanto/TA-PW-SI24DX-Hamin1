@@ -117,6 +117,11 @@ export default function AdminLaporanPage() {
       total: data.menunggu,
       color: "bg-amber-500",
     },
+    {
+      name: "Perlu Revisi",
+      total: data.perluRevisi,
+      color: "bg-red-500",
+    },
   ];
 
   const serviceData = data.layanan;
