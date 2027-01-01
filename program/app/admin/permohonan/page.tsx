@@ -51,6 +51,7 @@ export default function PermohonanAdminPage() {
   const [statusBaru, setStatusBaru] = useState<StatusPermohonan>("MENUNGGU");
   const [catatanBaru, setCatatanBaru] = useState("");
   const [pesan, setPesan] = useState("");
+  const [menyimpan, setMenyimpan] = useState(false);
 
   useEffect(() => {
   const getPermohonan = async () => {
@@ -133,30 +134,48 @@ export default function PermohonanAdminPage() {
     setPesan("");
   }
 
-  function simpanPerubahan() {
-    if (statusBaru === "PERLU_REVISI" && !catatanBaru.trim()) {
-      setPesan("Mohon isi catatan revisi untuk pemohon.");
-      return;
-    }
+  async function simpanPerubahan() {
+  if (statusBaru === "PERLU_REVISI" && !catatanBaru.trim()) {
+    setPesan("Mohon isi catatan revisi untuk pemohon.");
+    return;
+  }
 
-    if (!detail) return;
+  if (!detail) return;
+
+  try {
+    setMenyimpan(true);
+    setPesan("");
+
+    const response = await api.patch(
+      `/admin/pengajuan/${detail.id}/status`,
+      {
+        status: statusBaru,
+        catatan: catatanBaru.trim(),
+      }
+    );
 
     const dataDiperbarui = {
       ...detail,
-      status: statusBaru,
-      catatan: catatanBaru.trim(),
+      status: response.data.data.status as StatusPermohonan,
+      catatan: response.data.data.catatan ?? "",
     };
 
     setDataPermohonan((sebelumnya) =>
       sebelumnya.map((item) =>
-        item.nomor === detail.nomor ? dataDiperbarui : item
+        item.id === detail.id ? dataDiperbarui : item
       )
     );
 
     setDetail(dataDiperbarui);
     setModeEdit(false);
     setPesan("Status permohonan berhasil diperbarui.");
+  } catch (error) {
+    console.error("Update status pengajuan error:", error);
+    setPesan("Gagal memperbarui status permohonan.");
+  } finally {
+    setMenyimpan(false);
   }
+}
 
   return (
     <main className="min-h-screen bg-slate-100">
@@ -592,9 +611,10 @@ export default function PermohonanAdminPage() {
                   <button
                     type="button"
                     onClick={simpanPerubahan}
+                    disabled={menyimpan}
                     className="btn-primary w-full sm:w-auto"
                   >
-                    Simpan Status
+                    {menyimpan ? "Menyimpan..." : "Simpan Status"}
                   </button>
                 </>
               ) : (
