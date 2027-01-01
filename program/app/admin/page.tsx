@@ -55,6 +55,8 @@ export default function AdminPage() {
   const [errorStatistik, setErrorStatistik] = useState("");
 
   const [permohonan, setPermohonan] = useState<Permohonan[]>([]);
+  const [loadingPermohonan, setLoadingPermohonan] = useState(true);
+  const [errorPermohonan, setErrorPermohonan] = useState("");
   const [admin, setAdmin] = useState({
   nama: "Admin Desa",
   email: "",
@@ -117,6 +119,9 @@ export default function AdminPage() {
       setPermohonan(response.data.data.slice(0, 4));
     } catch (error) {
       console.error("Get permohonan admin error:", error);
+      setErrorPermohonan("Gagal memuat permohonan terbaru.");
+    } finally {
+      setLoadingPermohonan(false);
     }
   };
 
@@ -285,7 +290,26 @@ export default function AdminPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {permohonan.map((item) => (
+                  {loadingPermohonan ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-8 text-center text-slate-500">
+                    Memuat permohonan terbaru...
+                  </td>
+                </tr>
+              ) : errorPermohonan ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-8 text-center text-red-600">
+                    {errorPermohonan}
+                  </td>
+                </tr>
+              ) : permohonan.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-8 text-center text-slate-500">
+                    Belum ada permohonan.
+                  </td>
+                </tr>
+              ) : (
+                permohonan.map((item) => (
                     <tr key={item.id} className="hover:bg-slate-50">
                       <td className="whitespace-nowrap px-6 py-4 font-semibold text-slate-700">
                         {item.nomor}
@@ -325,7 +349,8 @@ export default function AdminPage() {
                         </span>
                       </td>
                     </tr>
-                  ))}
+                  ))
+                )}
                   {permohonan.length === 0 && (
                     <tr>
                       <td colSpan={5} className="px-6 py-6 text-center text-slate-500">
