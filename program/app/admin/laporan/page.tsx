@@ -180,7 +180,7 @@ export default function AdminLaporanPage() {
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="rounded-lg px-2 py-1 text-2xl text-slate-400 hover:bg-slate-800 md:hidden"
+            className="rounded-lg px-2 py-1 text-2xl text-base-content/60 hover:bg-base-300 hover:text-base-content md:hidden"
             aria-label="Tutup sidebar"
           >
             ×
