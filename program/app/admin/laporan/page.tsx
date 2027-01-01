@@ -378,7 +378,7 @@ export default function AdminLaporanPage() {
           {/* DISTRIBUSI */}
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
             {/* LAYANAN */}
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <section className="daisy-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
               <h2 className="font-bold text-slate-900">
                 Permohonan Berdasarkan Layanan
               </h2>
