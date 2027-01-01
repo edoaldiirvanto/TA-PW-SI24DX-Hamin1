@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import axios from "axios";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -16,43 +17,38 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    setPesanError("");
-    setLoading(true);
+  setPesanError("");
+  setLoading(true);
 
-    try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          identity,
-          password,
-        }),
-      });
+  try {
+    const response = await axios.post("/api/auth/login", {
+      identity,
+      password,
+    });
 
-      const result = await response.json();
+    const result = response.data;
 
-      if (!response.ok) {
-        setPesanError(result.message || "Login gagal.");
-        return;
-      }
-
-      if (result.user.role === "MASYARAKAT") {
-        router.push("/dashboard");
-      } else if (result.user.role === "ADMIN_DESA") {
-        router.push("/admin");
-      } else {
-        setPesanError("Role akun tidak dikenali.");
-      }
-    } catch {
-      setPesanError("Tidak dapat terhubung ke server.");
-    } finally {
-      setLoading(false);
+    if (result.user.role === "MASYARAKAT") {
+      router.push("/dashboard");
+    } else if (result.user.role === "ADMIN_DESA") {
+      router.push("/admin");
+    } else {
+      setPesanError("Role akun tidak dikenali.");
     }
-  };
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      setPesanError(
+        error.response?.data?.message || "Login gagal."
+      );
+    } else {
+      setPesanError("Tidak dapat terhubung ke server.");
+    }
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <main className="grid min-h-screen grid-cols-1 bg-white lg:grid-cols-2">
