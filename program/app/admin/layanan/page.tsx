@@ -104,6 +104,43 @@ export default function KelolaLayananPage() {
   }
 }
 
+  async function hapusLayanan(id: string) {
+  const layananDipilih = layanan.find((item) => item.id === id);
+
+  if (!layananDipilih) {
+    return;
+  }
+
+  const konfirmasi = window.confirm(
+    `Apakah kamu yakin ingin menghapus layanan "${layananDipilih.nama}"?`
+  );
+
+  if (!konfirmasi) {
+    return;
+  }
+
+  try {
+    const response = await api.delete(`/admin/layanan/${id}`);
+
+    if (response.data.dihapusPermanen) {
+      setLayanan((sebelumnya) =>
+        sebelumnya.filter((item) => item.id !== id)
+      );
+    } else {
+      setLayanan((sebelumnya) =>
+        sebelumnya.map((item) =>
+          item.id === id ? response.data.data : item
+        )
+      );
+    }
+
+    setPesan(response.data.message);
+  } catch (error) {
+    console.error("Delete admin layanan error:", error);
+    setPesan("Gagal menghapus layanan.");
+  }
+}
+
   async function simpanPerubahan(e: React.FormEvent<HTMLFormElement>) {
   e.preventDefault();
 
@@ -430,7 +467,7 @@ async function simpanLayananBaru(e: React.FormEvent<HTMLFormElement>) {
                     </p>
                   </div>
 
-                  <div className="mt-5 grid grid-cols-2 gap-2">
+                  <div className="mt-5 grid grid-cols-3 gap-2">
                     <button
                       type="button"
                       onClick={() => setDetail(item)}
@@ -445,6 +482,13 @@ async function simpanLayananBaru(e: React.FormEvent<HTMLFormElement>) {
                       className="rounded-lg bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
                     >
                       Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => hapusLayanan(item.id)}
+                      className="rounded-lg bg-red-50 px-3 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-100"
+                    >
+                      Hapus
                     </button>
                   </div>
 
