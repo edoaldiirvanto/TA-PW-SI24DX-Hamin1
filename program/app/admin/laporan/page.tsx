@@ -29,6 +29,7 @@ type DataLaporan = {
     selesai: number;
     diproses: number;
     menunggu: number;
+    perluRevisi: number;
     bulanan: number[];
     layanan: {
       name: string;
@@ -60,6 +61,7 @@ export default function AdminLaporanPage() {
     selesai: 0,
     diproses: 0,
     menunggu: 0,
+    perluRevisi: 0,
     bulanan: Array(12).fill(0),
     layanan: [],
   });
@@ -80,6 +82,7 @@ export default function AdminLaporanPage() {
         selesai: hasil.rekapStatus.SELESAI,
         diproses: hasil.rekapStatus.DIPROSES,
         menunggu: hasil.rekapStatus.MENUNGGU,
+        perluRevisi: hasil.rekapStatus.PERLU_REVISI,
         bulanan: hasil.rekapBulanan.map(
           (item: { bulan: number; total: number }) => item.total
         ),
