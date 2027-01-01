@@ -607,6 +607,24 @@ useEffect(() => {
 
       <div>
         <p className="text-xs font-medium text-slate-400">
+          Deskripsi Layanan
+        </p>
+        <p className="mt-1 text-sm leading-6 text-slate-700">
+          {detailPengajuan.layanan.deskripsi || "Tidak ada deskripsi layanan."}
+        </p>
+      </div>
+
+      <div>
+        <p className="text-xs font-medium text-slate-400">
+          Persyaratan
+        </p>
+        <p className="mt-1 whitespace-pre-line text-sm leading-6 text-slate-700">
+          {detailPengajuan.layanan.persyaratan || "Tidak ada persyaratan."}
+        </p>
+      </div>
+
+      <div>
+        <p className="text-xs font-medium text-slate-400">
           Keperluan
         </p>
         <p className="mt-1 text-sm text-slate-700">
