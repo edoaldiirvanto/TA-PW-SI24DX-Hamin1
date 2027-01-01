@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import axios from "axios";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 type RiwayatItem = {
@@ -77,6 +78,19 @@ export default function RiwayatPage() {
   const [detailPengajuan, setDetailPengajuan] =
   useState<DetailPengajuanApi | null>(null);
   const [sedangMemuatDetail, setSedangMemuatDetail] = useState(false);
+
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    try {
+      await axios.post("/api/auth/logout");
+      router.replace("/");
+      router.refresh();
+    } catch (error) {
+      console.error("Gagal logout:", error);
+      alert("Logout gagal. Silakan coba lagi.");
+    }
+  };
 
 useEffect(() => {
   const ambilRiwayat = async () => {
@@ -258,14 +272,14 @@ useEffect(() => {
             Lainnya
           </p>
 
-          <Link
-            href="/"
-            onClick={tutupSidebar}
-            className="flex items-center gap-3 rounded-xl px-4 py-3 font-semibold text-red-500 transition hover:bg-red-50"
-          >
-            <span>↪</span>
-            Keluar
-          </Link>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex w-full items-center gap-3 rounded-xl px-4 py-3 font-semibold text-red-500 transition hover:bg-red-50"
+        >
+          <span>↪</span>
+          Keluar
+        </button>
         </div>
 
         <div className="shrink-0 border-t border-slate-100 p-5">
