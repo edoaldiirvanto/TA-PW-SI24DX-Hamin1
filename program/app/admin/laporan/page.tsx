@@ -289,8 +289,8 @@ export default function AdminLaporanPage() {
               </p>
             </div>
 
-            <span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
-              Data Simulasi
+            <span className="rounded-full bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700">
+              Data Aktual
             </span>
           </div>
 
