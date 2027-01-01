@@ -458,10 +458,10 @@ export default function AdminLaporanPage() {
                   Informasi Laporan
                 </h3>
                 <p className="mt-1 text-sm leading-relaxed text-blue-800">
-                  Laporan ini merupakan tampilan simulasi untuk membantu
-                  admin memantau aktivitas pelayanan administrasi desa.
-                  Data akan dihubungkan dengan database setelah integrasi
-                  backend dilakukan.
+                  Laporan ini menampilkan data permohonan yang diambil
+                  langsung dari database. Admin dapat memantau jumlah
+                  permohonan, status pelayanan, dan distribusi layanan
+                  berdasarkan tahun pelaporan.
                 </p>
               </div>
             </div>
