@@ -453,7 +453,7 @@ export default function PermohonanAdminPage() {
                         <button
                           type="button"
                           onClick={() => bukaDetail(item)}
-                          className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700 transition hover:bg-blue-100"
+                          className="daisy-btn daisy-btn daisy-btn-sm"
                         >
                           Lihat Detail
                         </button>
