@@ -148,58 +148,61 @@ export default function AdminPage() {
 
   return (
     <main className="min-h-screen bg-slate-100 md:flex">
-      <aside className="w-full bg-slate-950 text-white md:min-h-screen md:w-64 md:shrink-0">
-        <div className="border-b border-slate-800 p-6">
+      <aside className="flex w-full flex-col daisy-bg-neutral daisy-text-neutral-content md:min-h-screen md:w-64 md:shrink-0">
+        <div className="border-b border-base-300 p-6">
           <h1 className="text-xl font-extrabold">E-SURAT DESA</h1>
-          <p className="mt-1 text-xs text-slate-400">Panel Administrasi Desa</p>
+          <p className="mt-1 text-xs opacity-70">Panel Administrasi Desa</p>
         </div>
 
-        <nav className="space-y-2 p-4">
-          <Link
-            href="/admin"
-            className="block rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold"
-          >
-          Dashboard
-          </Link>
-          <Link
-            href="/admin/permohonan"
-            className="block rounded-xl px-4 py-3 text-sm text-slate-300 transition hover:bg-slate-800"
-          >
-          Data Permohonan
-          </Link>
-          <Link
-            href="/admin/masyarakat"
-            className="block rounded-xl px-4 py-3 text-sm text-slate-300 transition hover:bg-slate-800"
-          >
-          Data Masyarakat
-          </Link>
-          <Link
-            href="/admin/layanan"
-            className="block rounded-xl px-4 py-3 text-sm text-slate-300 transition hover:bg-slate-800"
-          >
-          Kelola Layanan
-          </Link>
-          <Link
-            href="/admin/laporan"
-            className="block rounded-xl px-4 py-3 text-sm text-slate-300 transition hover:bg-slate-800"
-          >
-          Laporan
-          </Link>
+        <nav className="flex-1 overflow-y-auto p-4">
+          <ul className="daisy-menu w-full gap-2">
+            <li className="daisy-menu-title">
+              <span>Menu Utama</span>
+            </li>
+            <li>
+              <Link href="/admin" className="daisy-active">
+                Dashboard
+              </Link>
+            </li>
+            <li>
+              <Link href="/admin/permohonan">
+                Data Permohonan
+              </Link>
+            </li>
+            <li>
+              <Link href="/admin/masyarakat">
+                Data Masyarakat
+              </Link>
+            </li>
+            <li>
+              <Link href="/admin/layanan">
+                Kelola Layanan
+              </Link>
+            </li>
+            <li>
+              <Link href="/admin/laporan">
+                Laporan
+              </Link>
+            </li>
+          </ul>
         </nav>
 
-        <div className="border-t border-slate-800 p-4 md:mt-8">
-          <Link
-            href="/"
-            className="block rounded-xl px-4 py-3 text-sm text-slate-300 transition hover:bg-slate-800"
-          >
-            ← Kembali ke Website
-          </Link>
-          <button
-            onClick={handleLogout}
-            className="mt-2 block w-full rounded-xl px-4 py-3 text-left text-sm text-red-300 transition hover:bg-slate-800"
-          >
-            ↪ Keluar
-          </button>
+        <div className="border-t border-base-300 p-4">
+          <div className="flex flex-col gap-2">
+            <Link
+              href="/"
+              className="daisy-btn daisy-btn-ghost h-11 min-h-11 w-full justify-center text-slate-700 hover:bg-base-300 hover:text-slate-900"
+            >
+              Kembali ke Beranda
+            </Link>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="daisy-btn daisy-btn-error daisy-btn-outline h-11 min-h-11 w-full"
+            >
+              Keluar
+            </button>
+          </div>
         </div>
       </aside>
 
