@@ -455,9 +455,9 @@ const simpanEdit = async () => {
                         <button
                           type="button"
                           onClick={() => lihatDetail(item)}
-                          className="rounded-lg px-3 py-2 font-semibold text-blue-700 transition hover:bg-blue-50"
+                          className="daisy-btn daisy-btn-sm"
                         >
-                          Detail →
+                          Detail
                         </button>
                       </td>
                     </tr>
