@@ -139,25 +139,21 @@ export default function AdminLaporanPage() {
       title: "Total Permohonan",
       value: data.total,
       description: "Seluruh permohonan masuk",
-      color: "bg-blue-50 text-blue-600",
     },
     {
       title: "Permohonan Selesai",
       value: data.selesai,
       description: "Berhasil diselesaikan",
-      color: "bg-green-50 text-green-600",
     },
     {
       title: "Sedang Diproses",
       value: data.diproses,
       description: "Dalam tahap pengerjaan",
-      color: "bg-indigo-50 text-indigo-600",
     },
     {
       title: "Menunggu Verifikasi",
       value: data.menunggu,
       description: "Belum diverifikasi admin",
-      color: "bg-amber-50 text-amber-600",
     },
   ];
 
@@ -330,15 +326,9 @@ export default function AdminLaporanPage() {
                 key={item.title}
                 className="daisy-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
               >
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm font-medium text-slate-500">
-                    {item.title}
-                  </p>
-                  <div
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ${item.color}`}
-                  >
-                  </div>
-                </div>
+              <p className="text-sm font-medium text-slate-500">
+                {item.title}
+              </p>
 
                 <h3 className="mt-4 text-3xl font-extrabold text-slate-900">
                   {item.value}
