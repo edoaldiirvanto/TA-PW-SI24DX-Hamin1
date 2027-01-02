@@ -202,7 +202,7 @@ const simpanEdit = async () => {
 
       {/* SIDEBAR */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-slate-950 text-white transition-transform duration-300 md:w-64 md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col daisy-bg-neutral daisy-text-neutral-content transition-transform duration-300 md:w-64 md:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -226,32 +226,35 @@ const simpanEdit = async () => {
           </button>
         </div>
 
-        <nav className="flex-1 space-y-2 overflow-y-auto p-4">
-          <p className="mb-3 px-4 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
-            Menu Utama
-          </p>
+        <nav className="flex-1 overflow-y-auto p-4">
+          <ul className="daisy-menu w-full gap-2">
+            <li className="daisy-menu-title">
+              <span>Menu Utama</span>
+            </li>
 
-          {menuAdmin.map((menu) => (
-            <Link
-              key={menu.href}
-              href={menu.href}
-              onClick={() => setSidebarOpen(false)}
-              className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition ${
-                menu.href === "/admin/masyarakat"
-                  ? "bg-blue-600 font-semibold text-white shadow-lg shadow-blue-950/30"
-                  : "text-slate-300 hover:bg-slate-800 hover:text-white"
-              }`}
-            >
-              {menu.label}
-            </Link>
-          ))}
+            {menuAdmin.map((menu) => (
+              <li key={menu.href}>
+                <Link
+                  href={menu.href}
+                  onClick={() => setSidebarOpen(false)}
+                  className={
+                    menu.href === "/admin/masyarakat"
+                      ? "daisy-active"
+                      : ""
+                  }
+                >
+                  {menu.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </nav>
 
-        <div className="border-t border-slate-800 p-4">
+        <div className="border-t border-base-300 p-4">
           <div className="flex flex-col gap-2">
             <Link
               href="/"
-              className="flex h-11 items-center justify-center rounded-lg text-sm text-slate-300 transition hover:bg-slate-800 hover:text-white"
+              className="daisy-btn daisy-btn-ghost h-11 min-h-11 w-full justify-center text-slate-700 hover:bg-base-300 hover:text-slate-900"
             >
               Kembali ke Beranda
             </Link>
@@ -259,7 +262,7 @@ const simpanEdit = async () => {
             <button
               type="button"
               onClick={handleLogout}
-              className="flex h-11 items-center justify-center rounded-lg border border-red-500 text-sm font-semibold text-red-400 transition hover:bg-red-600 hover:text-white"
+              className="daisy-btn daisy-btn-error daisy-btn-outline h-11 min-h-11 w-full"
             >
               Keluar
             </button>
