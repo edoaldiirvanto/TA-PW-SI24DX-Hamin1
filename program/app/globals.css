@@ -306,3 +306,11 @@ button:disabled {
     padding: 16px;
   }
 }
+
+/* PENYESUAIAN SKALA DESKTOP */
+
+@media (min-width: 1025px) {
+  html {
+    font-size: 80%;
+  }
+}
