@@ -662,87 +662,90 @@ async function simpanLayananBaru(e: React.FormEvent<HTMLFormElement>) {
           </form>
         </div>
       )}
-      {/* MODAL DETAIL */}
+            {/* MODAL DETAIL */}
       {detail && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
           onClick={() => setDetail(null)}
         >
           <div
-            className="my-auto w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl"
+            className="daisy-card w-full max-w-lg bg-base-100 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
-              <div>
-                <h3 className="text-lg font-extrabold text-slate-900">
-                  Detail Layanan
-                </h3>
-                <p className="mt-1 text-xs text-slate-500">
-                  Informasi lengkap layanan surat
-                </p>
-              </div>
+            <div className="daisy-card-body">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-bold">
+                    Detail Layanan
+                  </h3>
+                  <p className="text-sm text-base-content/60">
+                    Informasi lengkap layanan surat
+                  </p>
+                </div>
 
-              <button
-                type="button"
-                onClick={() => setDetail(null)}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-500 hover:bg-slate-200"
-                aria-label="Tutup detail"
-              >
-                ×
-              </button>
-            </div>
-
-            <div className="max-h-[65vh] space-y-5 overflow-y-auto p-6">
-              <div>
-                <p className="text-xs text-slate-400">Nama Layanan</p>
-                <p className="mt-1 font-bold text-slate-900">
-                  {detail.nama}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs text-slate-400">Deskripsi</p>
-                <p className="mt-1 text-sm leading-6 text-slate-700">
-                  {detail.deskripsi}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs text-slate-400">Persyaratan</p>
-                <p className="mt-1 text-sm leading-6 text-slate-700">
-                  {detail.persyaratan}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs text-slate-400">Estimasi Proses</p>
-                <p className="mt-1 font-semibold text-slate-900">
-                  {detail.estimasi}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs text-slate-400">Status Layanan</p>
-                <span
-                  className={`mt-2 inline-flex rounded-full px-3 py-1.5 text-xs font-bold ${
-                    detail.aktif
-                      ? "bg-green-100 text-green-700"
-                      : "bg-red-100 text-red-700"
-                  }`}
+                <button
+                  type="button"
+                  onClick={() => setDetail(null)}
+                  className="daisy-btn daisy-btn-ghost daisy-btn-sm"
                 >
-                  {detail.aktif ? "Aktif" : "Nonaktif"}
-                </span>
+                  ✕
+                </button>
               </div>
-            </div>
 
-            <div className="border-t border-slate-100 p-5">
-              <button
-                type="button"
-                onClick={() => setDetail(null)}
-                className="btn-primary w-full"
-              >
-                Tutup Detail
-              </button>
+              <div className="max-h-[65vh] space-y-5 overflow-y-auto">
+                <div>
+                  <p className="text-xs text-base-content/50">
+                    Nama Layanan
+                  </p>
+                  <p className="font-bold">{detail.nama}</p>
+                </div>
+
+                <div>
+                  <p className="text-xs text-base-content/50">
+                    Deskripsi
+                  </p>
+                  <p className="text-sm">{detail.deskripsi}</p>
+                </div>
+
+                <div>
+                  <p className="text-xs text-base-content/50">
+                    Persyaratan
+                  </p>
+                  <p className="text-sm">{detail.persyaratan}</p>
+                </div>
+
+                <div>
+                  <p className="text-xs text-base-content/50">
+                    Estimasi Proses
+                  </p>
+                  <p className="font-semibold">{detail.estimasi}</p>
+                </div>
+
+                <div>
+                  <p className="mb-2 text-xs text-base-content/50">
+                    Status Layanan
+                  </p>
+                  <span
+                    className={`daisy-badge ${
+                      detail.aktif
+                        ? "daisy-badge-success"
+                        : "daisy-badge-error"
+                    }`}
+                  >
+                    {detail.aktif ? "Aktif" : "Nonaktif"}
+                  </span>
+                </div>
+              </div>
+
+              <div className="daisy-card-actions justify-end">
+                <button
+                  type="button"
+                  onClick={() => setDetail(null)}
+                  className="daisy-btn daisy-btn-primary w-full"
+                >
+                  Tutup Detail
+                </button>
+              </div>
             </div>
           </div>
         </div>
