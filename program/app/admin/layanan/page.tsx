@@ -543,125 +543,125 @@ async function simpanLayananBaru(e: React.FormEvent<HTMLFormElement>) {
         </div>
       </section>
 
-      {/* MODAL TAMBAH */}
-{tambah && (
-  <div
-    className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm"
-    onClick={() => setTambah(false)}
-  >
-    <form
-      onSubmit={simpanLayananBaru}
-      onClick={(e) => e.stopPropagation()}
-      className="my-auto w-full max-w-lg space-y-5 rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
-    >
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="text-lg font-extrabold text-slate-900">
-            Tambah Layanan Baru
-          </h3>
-          <p className="mt-1 text-xs text-slate-500">
-            Masukkan informasi layanan administrasi desa.
-          </p>
-        </div>
-
-        <button
-          type="button"
+            {/* MODAL TAMBAH */}
+      {tambah && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
           onClick={() => setTambah(false)}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-500 hover:bg-slate-200"
-          aria-label="Tutup tambah layanan"
         >
-          ×
-        </button>
-      </div>
+          <form
+            onSubmit={simpanLayananBaru}
+            onClick={(e) => e.stopPropagation()}
+            className="daisy-card w-full max-w-lg bg-base-100 shadow-xl"
+          >
+            <div className="daisy-card-body">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-bold">
+                    Tambah Layanan Baru
+                  </h3>
+                  <p className="text-sm text-base-content/60">
+                    Masukkan informasi layanan administrasi desa.
+                  </p>
+                </div>
 
-      <div className="max-h-[65vh] space-y-4 overflow-y-auto pr-1">
-        <div>
-          <label className="mb-2 block text-sm font-semibold text-slate-700">
-            Nama Layanan
-          </label>
-          <input
-            required
-            maxLength={150}
-            value={formTambah.nama}
-            onChange={(e) =>
-              setFormTambah({ ...formTambah, nama: e.target.value })
-            }
-            className="form-input w-full"
-            placeholder="Masukkan nama layanan"
-          />
+                <button
+                  type="button"
+                  onClick={() => setTambah(false)}
+                  className="daisy-btn daisy-btn-ghost daisy-btn-sm"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="max-h-[65vh] space-y-4 overflow-y-auto">
+                <div>
+                  <label className="mb-1 block text-sm font-semibold">
+                    Nama Layanan
+                  </label>
+                  <input
+                    required
+                    maxLength={150}
+                    value={formTambah.nama}
+                    onChange={(e) =>
+                      setFormTambah({ ...formTambah, nama: e.target.value })
+                    }
+                    className="daisy-input daisy-input-bordered w-full"
+                    placeholder="Masukkan nama layanan"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-sm font-semibold">
+                    Deskripsi
+                  </label>
+                  <textarea
+                    required
+                    maxLength={5000}
+                    rows={3}
+                    value={formTambah.deskripsi}
+                    onChange={(e) =>
+                      setFormTambah({ ...formTambah, deskripsi: e.target.value })
+                    }
+                    className="daisy-textarea daisy-textarea-bordered w-full"
+                    placeholder="Masukkan deskripsi layanan"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-sm font-semibold">
+                    Persyaratan
+                  </label>
+                  <textarea
+                    required
+                    maxLength={5000}
+                    rows={3}
+                    value={formTambah.persyaratan}
+                    onChange={(e) =>
+                      setFormTambah({ ...formTambah, persyaratan: e.target.value })
+                    }
+                    className="daisy-textarea daisy-textarea-bordered w-full"
+                    placeholder="Masukkan persyaratan layanan"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-sm font-semibold">
+                    Estimasi Proses
+                  </label>
+                  <input
+                    required
+                    maxLength={100}
+                    value={formTambah.estimasi}
+                    onChange={(e) =>
+                      setFormTambah({ ...formTambah, estimasi: e.target.value })
+                    }
+                    className="daisy-input daisy-input-bordered w-full"
+                    placeholder="Contoh: 1-2 Hari Kerja"
+                  />
+                </div>
+              </div>
+
+              <div className="daisy-card-actions justify-end">
+                <button
+                  type="button"
+                  onClick={() => setTambah(false)}
+                  className="daisy-btn daisy-btn-ghost"
+                >
+                  Batal
+                </button>
+
+                <button
+                  type="submit"
+                  className="daisy-btn daisy-btn-primary"
+                >
+                  Simpan Layanan
+                </button>
+              </div>
+            </div>
+          </form>
         </div>
-
-        <div>
-          <label className="mb-2 block text-sm font-semibold text-slate-700">
-            Deskripsi
-          </label>
-          <textarea
-            required
-            maxLength={5000}
-            rows={3}
-            value={formTambah.deskripsi}
-            onChange={(e) =>
-              setFormTambah({ ...formTambah, deskripsi: e.target.value })
-            }
-            className="form-input w-full"
-            placeholder="Masukkan deskripsi layanan"
-          />
-        </div>
-
-        <div>
-          <label className="mb-2 block text-sm font-semibold text-slate-700">
-            Persyaratan
-          </label>
-          <textarea
-            required
-            maxLength={5000}
-            rows={3}
-            value={formTambah.persyaratan}
-            onChange={(e) =>
-              setFormTambah({ ...formTambah, persyaratan: e.target.value })
-            }
-            className="form-input w-full"
-            placeholder="Masukkan persyaratan layanan"
-          />
-        </div>
-
-        <div>
-          <label className="mb-2 block text-sm font-semibold text-slate-700">
-            Estimasi Proses
-          </label>
-          <input
-            required
-            maxLength={100}
-            value={formTambah.estimasi}
-            onChange={(e) =>
-              setFormTambah({ ...formTambah, estimasi: e.target.value })
-            }
-            className="form-input w-full"
-            placeholder="Contoh: 1-2 Hari Kerja"
-          />
-        </div>
-      </div>
-
-      <div className="flex flex-col-reverse gap-3 sm:flex-row">
-        <button
-          type="button"
-          onClick={() => setTambah(false)}
-          className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-        >
-          Batal
-        </button>
-
-        <button
-          type="submit"
-          className="btn-primary w-full"
-        >
-          Simpan Layanan
-        </button>
-      </div>
-    </form>
-  </div>
-)}
-
+      )}
       {/* MODAL DETAIL */}
       {detail && (
         <div
