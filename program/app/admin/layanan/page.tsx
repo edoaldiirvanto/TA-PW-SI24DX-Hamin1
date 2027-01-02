@@ -217,18 +217,18 @@ async function simpanLayananBaru(e: React.FormEvent<HTMLFormElement>) {
         />
       )}
 
-      {/* SIDEBAR */}
+            {/* SIDEBAR */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-slate-950 text-white transition-transform duration-300 md:w-64 md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col daisy-bg-neutral daisy-text-neutral-content transition-transform duration-300 md:w-64 md:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex items-center justify-between border-b border-slate-800 px-6 py-6">
+        <div className="flex items-center justify-between border-b border-base-300 px-6 py-6">
           <div>
             <h1 className="text-xl font-extrabold tracking-tight">
               E-SURAT DESA
             </h1>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-base-content/60">
               Panel Administrasi Desa
             </p>
           </div>
@@ -236,32 +236,35 @@ async function simpanLayananBaru(e: React.FormEvent<HTMLFormElement>) {
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="rounded-lg px-2 py-1 text-2xl text-slate-400 hover:bg-slate-800 hover:text-white md:hidden"
+            className="rounded-lg px-2 py-1 text-2xl text-base-content/60 hover:bg-base-300 hover:text-base-content md:hidden"
             aria-label="Tutup sidebar"
           >
-            ×
+            ✕
           </button>
         </div>
 
-        <nav className="flex-1 space-y-2 overflow-y-auto p-4">
-          <p className="mb-3 px-4 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
-            Menu Utama
-          </p>
+        <nav className="flex-1 overflow-y-auto p-4">
+          <ul className="daisy-menu w-full gap-2">
+            <li className="daisy-menu-title">
+              <span>Menu Utama</span>
+            </li>
 
-          {menuAdmin.map((menu) => (
-            <Link
-              key={menu.href}
-              href={menu.href}
-              onClick={() => setSidebarOpen(false)}
-              className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition ${
-                menu.href === "/admin/layanan"
-                  ? "bg-blue-600 font-semibold text-white shadow-lg shadow-blue-950/30"
-                  : "text-slate-300 hover:bg-slate-800 hover:text-white"
-              }`}
-            >
-              {menu.label}
-            </Link>
-          ))}
+            {menuAdmin.map((menu) => (
+              <li key={menu.href}>
+                <Link
+                  href={menu.href}
+                  onClick={() => setSidebarOpen(false)}
+                  className={
+                    menu.href === "/admin/layanan"
+                      ? "daisy-active"
+                      : ""
+                  }
+                >
+                  {menu.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </nav>
 
         <div className="border-t border-base-300 p-4">
