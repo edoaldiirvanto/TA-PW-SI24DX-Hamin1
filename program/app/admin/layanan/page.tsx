@@ -207,7 +207,7 @@ async function simpanLayananBaru(e: React.FormEvent<HTMLFormElement>) {
 
   return (
     <main className="min-h-screen bg-slate-50">
-      {/* OVERLAY SIDEBAR MOBILE */}
+            {/* OVERLAY SIDEBAR */}
       {sidebarOpen && (
         <button
           type="button"
@@ -287,26 +287,26 @@ async function simpanLayananBaru(e: React.FormEvent<HTMLFormElement>) {
         </div>
       </aside>
 
-      {/* KONTEN UTAMA */}
+            {/* KONTEN UTAMA */}
       <section className="min-h-screen min-w-0 md:pl-64">
         <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-4 backdrop-blur sm:px-6 md:px-8">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-xl text-slate-700 hover:bg-slate-100 md:hidden"
+              className="daisy-btn daisy-btn-square daisy-btn-ghost md:hidden"
               aria-label="Buka menu"
             >
               ☰
             </button>
 
-            <div>
+            <div className="min-w-0">
+              <p className="text-xs text-slate-500 sm:text-sm">
+                Administrasi / Kelola Layanan
+              </p>
               <h2 className="text-lg font-extrabold text-slate-900 sm:text-xl">
                 Kelola Layanan
               </h2>
-              <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-                Atur informasi dan ketersediaan layanan administrasi desa.
-              </p>
             </div>
           </div>
         </header>
@@ -490,7 +490,7 @@ async function simpanLayananBaru(e: React.FormEvent<HTMLFormElement>) {
                       <button
                         type="button"
                         onClick={() => setDetail(item)}
-                        className="daisy-btn daisy-btn-outline daisy-btn-sm"
+                        className="daisy-btn daisy-btn-sm"
                       >
                         Detail
                       </button>
