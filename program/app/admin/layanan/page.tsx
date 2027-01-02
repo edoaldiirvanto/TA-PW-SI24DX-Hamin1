@@ -431,105 +431,99 @@ async function simpanLayananBaru(e: React.FormEvent<HTMLFormElement>) {
             </div>
           </div>
 
-          {/* KARTU LAYANAN */}
+                    {/* KARTU LAYANAN */}
           {hasilFilter.length > 0 ? (
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {hasilFilter.map((item) => (
                 <div
                   key={item.id}
-                  className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md sm:p-6"
+                  className="daisy-card border border-base-300 bg-base-100 shadow-sm"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-2xl">
-                      📄
+                  <div className="daisy-card-body p-5">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-bold">{item.nama}</h4>
+
+                      <span
+                        className={`daisy-badge ${
+                          item.aktif ? "daisy-badge-success" : "daisy-badge-error"
+                        }`}
+                      >
+                        {item.aktif ? "Aktif" : "Nonaktif"}
+                      </span>
                     </div>
 
-                    <span
-                      className={`rounded-full px-3 py-1.5 text-xs font-bold ${
-                        item.aktif
-                          ? "bg-green-100 text-green-700"
-                          : "bg-red-100 text-red-700"
+                    <p className="text-sm text-base-content/60">
+                      {item.deskripsi}
+                    </p>
+
+                    <div className="border-t border-base-300 pt-3">
+                      <p className="text-xs text-base-content/50">
+                        Estimasi Proses
+                      </p>
+                      <p className="text-sm font-semibold">
+                        {item.estimasi}
+                      </p>
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-3 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setDetail(item)}
+                        className="daisy-btn daisy-btn-outline daisy-btn-sm"
+                      >
+                        Detail
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setEdit({ ...item })}
+                        className="daisy-btn daisy-btn-info daisy-btn-sm"
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => hapusLayanan(item.id)}
+                        className="daisy-btn daisy-btn-sm bg-red-500 text-white hover:bg-red-600 border-red-500"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => ubahStatus(item.id)}
+                      className={`daisy-btn daisy-btn-error mt-2 w-full ${
+                        item.aktif ? "daisy-btn-warning" : "daisy-btn-success"
                       }`}
                     >
-                      {item.aktif ? "Aktif" : "Nonaktif"}
-                    </span>
-                  </div>
-
-                  <h4 className="mt-5 min-h-12 font-bold leading-6 text-slate-900">
-                    {item.nama}
-                  </h4>
-
-                  <p className="mt-2 min-h-12 text-sm leading-6 text-slate-500">
-                    {item.deskripsi}
-                  </p>
-
-                  <div className="mt-5 flex-1 border-t border-slate-100 pt-4">
-                    <p className="text-xs font-medium text-slate-400">
-                      Estimasi Proses
-                    </p>
-                    <p className="mt-1 text-sm font-semibold text-slate-800">
-                      {item.estimasi}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 grid grid-cols-3 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setDetail(item)}
-                      className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-                    >
-                      Detail
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setEdit({ ...item })}
-                      className="rounded-lg bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => hapusLayanan(item.id)}
-                      className="rounded-lg bg-red-50 px-3 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-100"
-                    >
-                      Hapus
+                      {item.aktif
+                        ? "Nonaktifkan Layanan"
+                        : "Aktifkan Layanan"}
                     </button>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => ubahStatus(item.id)}
-                    className={`mt-3 w-full rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
-                      item.aktif
-                        ? "bg-red-50 text-red-700 hover:bg-red-100"
-                        : "bg-green-50 text-green-700 hover:bg-green-100"
-                    }`}
-                  >
-                    {item.aktif ? "Nonaktifkan Layanan" : "Aktifkan Layanan"}
-                  </button>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="rounded-2xl border border-slate-200 bg-white px-5 py-14 text-center">
-              <div className="text-4xl">🔍</div>
-              <p className="mt-3 font-bold text-slate-800">
-                Layanan tidak ditemukan
-              </p>
-              <p className="mt-1 text-sm text-slate-500">
-                Coba ubah kata kunci atau filter pencarian.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setPencarian("");
-                  setFilterStatus("Semua");
-                }}
-                className="mt-4 text-sm font-semibold text-blue-600"
-              >
-                Reset Filter
-              </button>
+            <div className="daisy-card border border-base-300 bg-base-100">
+              <div className="daisy-card-body items-center py-10 text-center">
+                <p className="font-bold">Layanan tidak ditemukan</p>
+                <p className="text-sm text-base-content/60">
+                  Coba ubah kata kunci atau filter pencarian.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPencarian("");
+                    setFilterStatus("Semua");
+                  }}
+                  className="daisy-btn daisy-btn-primary daisy-btn-sm"
+                >
+                  Reset Filter
+                </button>
+              </div>
             </div>
           )}
 
