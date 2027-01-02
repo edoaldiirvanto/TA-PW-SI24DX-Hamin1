@@ -26,6 +26,7 @@ const menuAdmin = [
 
 export default function MasyarakatAdminPage() {
   const [dataMasyarakat, setDataMasyarakat] = useState<Masyarakat[]>([]);
+  const [totalPengajuan, setTotalPengajuan] = useState(0);
   const [editMode, setEditMode] = useState(false);
   const [formEdit, setFormEdit] = useState({
     nama: "",
@@ -41,13 +42,12 @@ export default function MasyarakatAdminPage() {
   const [pencarian, setPencarian] = useState("");
   const [detail, setDetail] = useState<Masyarakat | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const totalPengajuan = dataMasyarakat.reduce(
-  (total, item) => total + item.pengajuan,
-  0
-);
   
 useEffect(() => {
   const getMasyarakat = async () => {
+    setLoading(true);
+    setError("");
+
     try {
       const response = await api.get("/admin/masyarakat", {
         params: {
@@ -84,6 +84,7 @@ useEffect(() => {
       }));
 
       setDataMasyarakat(data);
+      setTotalPengajuan(response.data.totalPengajuan);
     } catch (error) {
       console.error("Get admin masyarakat error:", error);
       setError("Gagal memuat data masyarakat.");
@@ -177,6 +178,15 @@ const simpanEdit = async () => {
   }
 };
 
+  const handleLogout = async () => {
+  try {
+    await api.post("/auth/logout");
+    window.location.href = "/login";
+  } catch (error) {
+    console.error("Logout error:", error);
+  }
+};
+
 
   return (
     <main className="min-h-screen bg-slate-50">
@@ -238,13 +248,22 @@ const simpanEdit = async () => {
         </nav>
 
         <div className="border-t border-slate-800 p-4">
-          <Link
-            href="/"
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-300 transition hover:bg-slate-800 hover:text-white"
-          >
-            <span>←</span>
-            Kembali ke Beranda
-          </Link>
+          <div className="flex flex-col gap-2">
+            <Link
+              href="/"
+              className="flex h-11 items-center justify-center rounded-lg text-sm text-slate-300 transition hover:bg-slate-800 hover:text-white"
+            >
+              Kembali ke Beranda
+            </Link>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="flex h-11 items-center justify-center rounded-lg border border-red-500 text-sm font-semibold text-red-400 transition hover:bg-red-600 hover:text-white"
+            >
+              Keluar
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -477,12 +496,10 @@ const simpanEdit = async () => {
                   Informasi Data Masyarakat
                 </p>
                 <p className="mt-1 text-sm leading-6 text-blue-800">
-                  <p className="mt-1 text-sm leading-6 text-blue-800">
                     Data masyarakat ditampilkan berdasarkan akun yang telah
                     terdaftar pada sistem E-SURAT DESA. Admin dapat melihat
                     informasi warga dan jumlah pengajuan yang telah dilakukan.
                   </p>
-                </p>
               </div>
             </div>
           </div>
