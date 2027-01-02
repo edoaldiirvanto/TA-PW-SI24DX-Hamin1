@@ -403,7 +403,12 @@ export default function AdminLaporanPage() {
               </p>
 
               <div className="space-y-5">
-                {data.layanan.map((item) => (
+                {data.layanan.length === 0 ? (
+                  <p className="text-sm text-slate-500">
+                    Belum ada data permohonan layanan.
+                  </p>
+                ) : (
+                  data.layanan.map((item) => (
                   <div key={item.name}>
                     <div className="mb-2 flex items-start justify-between gap-3">
                       <span className="text-sm leading-5 text-slate-600">
@@ -425,8 +430,9 @@ export default function AdminLaporanPage() {
                       />
                     </div>
                   </div>
-                ))}
-              </div>
+                    ))
+                  )}
+                </div>
             </section>
 
             {/* STATUS */}
