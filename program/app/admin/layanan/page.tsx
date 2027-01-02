@@ -527,20 +527,17 @@ async function simpanLayananBaru(e: React.FormEvent<HTMLFormElement>) {
             </div>
           )}
 
-          {/* CATATAN */}
-          <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5">
-            <div className="flex items-start gap-3">
-              <span className="text-xl">ℹ️</span>
-              <div>
-                <p className="font-bold text-blue-900">
-                  Informasi Pengelolaan Layanan
-                </p>
-                <p className="mt-1 text-sm leading-6 text-blue-800">
-                  Informasi dan status layanan dikelola melalui sistem dan
-                  disimpan ke database. Pastikan persyaratan dan SOP layanan
-                  disesuaikan dengan ketentuan administrasi desa.
-                </p>
-              </div>
+                    {/* CATATAN */}
+          <div className="daisy-alert border border-info/30 bg-info/10 text-info">
+            <div>
+              <p className="font-bold">
+                Informasi Pengelolaan Layanan
+              </p>
+              <p className="text-sm">
+                Informasi dan status layanan dikelola melalui sistem dan
+                disimpan ke database. Pastikan persyaratan dan SOP layanan
+                disesuaikan dengan ketentuan administrasi desa.
+              </p>
             </div>
           </div>
         </div>
