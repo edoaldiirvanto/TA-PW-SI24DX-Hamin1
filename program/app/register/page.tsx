@@ -100,31 +100,31 @@ export default function RegisterPage() {
     <main className="grid min-h-screen grid-cols-1 bg-white lg:grid-cols-2">
 
       {/* BAGIAN KIRI */}
-      <section className="relative hidden min-w-0 flex-col justify-between overflow-hidden bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-800 p-8 text-white xl:flex xl:p-10 2xl:p-14">
+      <section className="relative hidden min-w-0 grid-cols-1 overflow-hidden bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-800 p-6 text-white xl:grid xl:grid-rows-[auto_1fr_auto] xl:p-8 2xl:p-10">
         <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-white/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-indigo-400/20 blur-3xl" />
 
         {/* LOGO */}
         <Link href="/" className="relative w-fit">
-          <h1 className="text-xl font-extrabold">E-SURAT DESA</h1>
-          <p className="text-xs tracking-widest text-blue-200">
+          <h1 className="text-lg font-extrabold leading-tight">E-SURAT DESA</h1>
+          <p className="text-[10px] leading-tight tracking-widest text-blue-200">
             PELAYANAN DIGITAL
           </p>
         </Link>
 
         {/* KONTEN */}
-        <div className="relative my-10 max-w-xl">
-          <h2 className="text-3xl font-extrabold leading-tight 2xl:text-4xl">
+        <div className="relative flex flex-col justify-center py-4">
+          <h2 className="text-2xl font-extrabold leading-tight 2xl:text-3xl">
             Mulai Akses Pelayanan Desa Secara Digital.
           </h2>
 
-          <p className="mt-5 max-w-lg text-sm leading-8 text-blue-100 2xl:text-base">
+          <p className="mt-3 max-w-lg text-sm leading-6 text-blue-100">
             Buat akun E-SURAT DESA untuk menikmati kemudahan
             pengajuan surat, pengunggahan dokumen, dan pemantauan
             status permohonan secara online.
           </p>
 
-          <div className="mt-8 space-y-4">
+          <div className="mt-4 space-y-2">
             {[
               "Pengajuan surat lebih praktis",
               "Pemantauan status permohonan",
@@ -144,8 +144,8 @@ export default function RegisterPage() {
       </section>
 
       {/* BAGIAN KANAN */}
-      <section className="flex min-h-screen min-w-0 items-center justify-center px-5 py-8 sm:px-8 lg:px-10 xl:px-12">
-        <div className="w-full max-w-lg">
+      <section className="flex min-h-screen min-w-0 items-start justify-center px-5 py-8 sm:px-8 lg:px-10 xl:px-12">
+        <div className="w-full max-w-md lg:max-w-2xl">
 
           <Link
             href="/"
@@ -167,7 +167,10 @@ export default function RegisterPage() {
           </div>
 
           {/* FORM REGISTRASI */}
-          <form onSubmit={handleRegister} className="space-y-4 sm:space-y-5">
+          <form
+            onSubmit={handleRegister}
+            className="grid grid-cols-1 gap-x-4 gap-y-3 lg:grid-cols-2"
+          >
 
             {/* NAMA */}
             <div className="min-w-0">
@@ -239,7 +242,7 @@ export default function RegisterPage() {
             </div>
 
             {/* ALAMAT */}
-            <div className="min-w-0">
+            <div className="min-w-0 sm:col-span-2">
               <label htmlFor="address" className="mb-2 block text-sm font-bold text-slate-700">
                 Alamat Lengkap
               </label>
@@ -350,7 +353,7 @@ export default function RegisterPage() {
             </div>
 
             {/* PERSETUJUAN */}
-            <div className="flex items-start gap-3 pt-1">
+            <div className="flex items-start gap-3 pt-1 sm:col-span-2">
               <input
                 id="agreement"
                 type="checkbox"
@@ -367,7 +370,7 @@ export default function RegisterPage() {
 
             {/* PESAN */}
             {pesan && (
-              <p className="text-sm font-semibold text-red-600">
+              <p className="text-sm font-semibold text-red-600 sm:col-span-2">
                 {pesan}
               </p>
             )}
@@ -376,14 +379,15 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl bg-blue-600 py-3.5 font-bold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 sm:py-4"
+              className="w-full rounded-xl bg-blue-600 py-3.5 font-bold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 sm:col-span-2"
+              
             >
               {loading ? "Memproses..." : "Daftar Akun"}
             </button>
           </form>
 
           {/* LOGIN LINK */}
-          <p className="mt-7 text-center text-sm text-slate-500">
+          <p className="mt-7 text-center text-sm text-slate-500 sm:col-span-2">
             Sudah memiliki akun?{" "}
             <Link href="/login" className="font-bold text-blue-600 transition hover:text-blue-700">
               Masuk di sini
