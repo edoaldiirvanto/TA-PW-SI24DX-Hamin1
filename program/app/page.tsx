@@ -58,7 +58,7 @@ export default function Home() {
   <div className="container-main relative grid min-h-[460px] grid-cols-1 items-center gap-10 py-8 lg:grid-cols-2 lg:gap-10 lg:py-12 xl:gap-12">
 
     {/* KONTEN KIRI */}
-    <div className="min-w-0">
+    <div className="min-w-0 lg:self-start">
       <div className="mb-6 inline-flex max-w-full items-center gap-2 rounded-full border border-blue-100 bg-white px-4 py-2 text-xs font-bold text-blue-700 shadow-sm">
         <span className="h-2 w-2 shrink-0 rounded-full bg-green-500" />
         PELAYANAN ADMINISTRASI DESA DIGITAL
