@@ -63,45 +63,47 @@ export default function AdminLaporanPage() {
     }
   };
 
-  useEffect(() => {
-  const getLaporan = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const response = await api.get("/admin/laporan", {
-        params: {
-          tahun: selectedYear,
-        },
-      });
+      useEffect(() => {
+      const getLaporan = async () => {
+        setLoading(true);
+        setError("");
 
-      const hasil = response.data.data;
+        try {
+          const response = await api.get("/admin/laporan", {
+            params: {
+              tahun: selectedYear,
+            },
+          });
 
-      setData({
-        total: hasil.totalPengajuan,
-        selesai: hasil.rekapStatus.SELESAI,
-        diproses: hasil.rekapStatus.DIPROSES,
-        menunggu: hasil.rekapStatus.MENUNGGU,
-        perluRevisi: hasil.rekapStatus.PERLU_REVISI,
-        bulanan: hasil.rekapBulanan.map(
-          (item: { bulan: number; total: number }) => item.total
-        ),
-        layanan: hasil.rekapLayanan.map(
-          (item: { namaLayanan: string; total: number }) => ({
-            name: item.namaLayanan,
-            total: item.total,
-          })
-        ),
-      });
-    } catch (error) {
-        console.error("Get admin laporan error:", error);
-        setError("Gagal memuat data laporan.");
-      } finally {
-        setLoading(false);
-      }
-  };
+          const hasil = response.data.data;
 
-  getLaporan();
-}, [selectedYear]);
+          setData({
+            total: hasil.totalPengajuan,
+            selesai: hasil.rekapStatus.SELESAI,
+            diproses: hasil.rekapStatus.DIPROSES,
+            menunggu: hasil.rekapStatus.MENUNGGU,
+            perluRevisi: hasil.rekapStatus.PERLU_REVISI,
+            bulanan: hasil.rekapBulanan.map(
+              (item: { bulan: number; total: number }) => item.total
+            ),
+            layanan: hasil.rekapLayanan.map(
+              (item: { namaLayanan: string; total: number }) => ({
+                name: item.namaLayanan,
+                total: item.total,
+              })
+            ),
+          });
+        } catch (error) {
+          console.error("Get admin laporan error:", error);
+          setError("Gagal memuat data laporan.");
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      getLaporan();
+    }, [selectedYear]);
+
 
   const statusData = [
     {
