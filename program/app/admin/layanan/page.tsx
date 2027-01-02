@@ -58,21 +58,21 @@ export default function KelolaLayananPage() {
   }, [layanan, pencarian, filterStatus]);
 
   useEffect(() => {
-  const getLayanan = async () => {
-    try {
-      const response = await api.get("/admin/layanan");
+    const getLayanan = async () => {
+      try {
+        const response = await api.get("/admin/layanan");
 
-      setLayanan(response.data.data);
-    } catch (error) {
-      console.error("Get admin layanan error:", error);
-      setError("Gagal memuat data layanan.");
-    } finally {
-      setLoading(false);
-    }
-  };
+        setLayanan(response.data.data);
+      } catch (error) {
+        console.error("Get admin layanan error:", error);
+        setError("Gagal memuat data layanan.");
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  getLayanan();
-}, []);
+    getLayanan();
+  }, []);
 
   const totalAktif = layanan.filter((item) => item.aktif).length;
   const totalNonaktif = layanan.filter((item) => !item.aktif).length;
