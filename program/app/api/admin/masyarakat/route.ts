@@ -85,33 +85,47 @@ export async function GET(request: NextRequest) {
         : {}),
     };
 
-    const [masyarakat, total] = await Promise.all([
-      prisma.user.findMany({
-        where,
+   const [masyarakat, total, totalPengajuan] = await Promise.all([
+  prisma.user.findMany({
+    where,
+    select: {
+      id: true,
+      email: true,
+      createdAt: true,
+      profil: {
         select: {
-          id: true,
-          email: true,
-          createdAt: true,
-          profil: {
-            select: {
-              nama: true,
-              nik: true,
-              telepon: true,
-              alamat: true,
-            },
-          },
+          nama: true,
+          nik: true,
+          telepon: true,
+          alamat: true,
         },
-        orderBy: {
-          createdAt: "desc",
+      },
+      _count: {
+        select: {
+          pengajuan: true,
         },
-        skip,
-        take: batas,
-      }),
+      },
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+    skip,
+    take: batas,
+  }),
 
-      prisma.user.count({
-        where,
-      }),
-    ]);
+  prisma.user.count({
+    where,
+    
+  }),
+    prisma.pengajuan.count({
+    where: {
+      user: {
+        role: "MASYARAKAT",
+      },
+    },
+  }),
+]);
+
 
     const totalHalaman = Math.ceil(total / batas);
 
@@ -130,7 +144,15 @@ export async function GET(request: NextRequest) {
           halamanBerikutnya: halaman < totalHalaman,
         },
         total: masyarakat.length,
-        data: masyarakat,
+        totalPengajuan,
+        data: masyarakat.map((item) => ({
+          id: item.id,
+          email: item.email,
+          createdAt: item.createdAt,
+          profil: item.profil,
+          totalPengajuan: item._count.pengajuan,
+        })),
+        
       },
       { status: 200 },
     );
