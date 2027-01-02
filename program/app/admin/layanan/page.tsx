@@ -751,109 +751,113 @@ async function simpanLayananBaru(e: React.FormEvent<HTMLFormElement>) {
         </div>
       )}
 
-      {/* MODAL EDIT */}
+            {/* MODAL EDIT */}
       {edit && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
           onClick={() => setEdit(null)}
         >
           <form
             onSubmit={simpanPerubahan}
             onClick={(e) => e.stopPropagation()}
-            className="my-auto w-full max-w-lg space-y-5 rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
+            className="daisy-card w-full max-w-lg bg-base-100 shadow-xl"
           >
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-lg font-extrabold text-slate-900">
-                  Edit Informasi Layanan
-                </h3>
-                <p className="mt-1 text-xs text-slate-500">
-                  Perbarui informasi layanan surat.
-                </p>
+            <div className="daisy-card-body">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-bold">
+                    Edit Informasi Layanan
+                  </h3>
+                  <p className="text-sm text-base-content/60">
+                    Perbarui informasi layanan surat.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setEdit(null)}
+                  className="daisy-btn daisy-btn-ghost daisy-btn-sm"
+                >
+                  ✕
+                </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setEdit(null)}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-500 hover:bg-slate-200"
-                aria-label="Tutup edit"
-              >
-                ×
-              </button>
-            </div>
+              <div className="max-h-[65vh] space-y-4 overflow-y-auto">
+                <div>
+                  <label className="mb-1 block text-sm font-semibold">
+                    Nama Layanan
+                  </label>
+                  <input
+                    required
+                    value={edit.nama}
+                    onChange={(e) =>
+                      setEdit({ ...edit, nama: e.target.value })
+                    }
+                    className="daisy-input daisy-input-bordered w-full"
+                  />
+                </div>
 
-            <div className="max-h-[65vh] space-y-4 overflow-y-auto pr-1">
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Nama Layanan
-                </label>
-                <input
-                  required
-                  value={edit.nama}
-                  onChange={(e) =>
-                    setEdit({ ...edit, nama: e.target.value })
-                  }
-                  className="form-input w-full"
-                />
+                <div>
+                  <label className="mb-1 block text-sm font-semibold">
+                    Deskripsi
+                  </label>
+                  <textarea
+                    required
+                    rows={3}
+                    value={edit.deskripsi}
+                    onChange={(e) =>
+                      setEdit({ ...edit, deskripsi: e.target.value })
+                    }
+                    className="daisy-textarea daisy-textarea-bordered w-full"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-sm font-semibold">
+                    Persyaratan
+                  </label>
+                  <textarea
+                    required
+                    rows={3}
+                    value={edit.persyaratan}
+                    onChange={(e) =>
+                      setEdit({ ...edit, persyaratan: e.target.value })
+                    }
+                    className="daisy-textarea daisy-textarea-bordered w-full"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-sm font-semibold">
+                    Estimasi Proses
+                  </label>
+                  <input
+                    required
+                    value={edit.estimasi}
+                    onChange={(e) =>
+                      setEdit({ ...edit, estimasi: e.target.value })
+                    }
+                    className="daisy-input daisy-input-bordered w-full"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Deskripsi
-                </label>
-                <textarea
-                  required
-                  rows={3}
-                  value={edit.deskripsi}
-                  onChange={(e) =>
-                    setEdit({ ...edit, deskripsi: e.target.value })
-                  }
-                  className="form-input w-full"
-                />
+              <div className="daisy-card-actions justify-end">
+                <button
+                  type="button"
+                  onClick={() => setEdit(null)}
+                  className="daisy-btn daisy-btn-ghost"
+                >
+                  Batal
+                </button>
+
+                <button
+                  type="submit"
+                  className="daisy-btn daisy-btn-primary"
+                >
+                  Simpan Perubahan
+                </button>
               </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Persyaratan
-                </label>
-                <textarea
-                  required
-                  rows={3}
-                  value={edit.persyaratan}
-                  onChange={(e) =>
-                    setEdit({ ...edit, persyaratan: e.target.value })
-                  }
-                  className="form-input w-full"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Estimasi Proses
-                </label>
-                <input
-                  required
-                  value={edit.estimasi}
-                  onChange={(e) =>
-                    setEdit({ ...edit, estimasi: e.target.value })
-                  }
-                  className="form-input w-full"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-col-reverse gap-3 sm:flex-row">
-              <button
-                type="button"
-                onClick={() => setEdit(null)}
-                className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                Batal
-              </button>
-
-              <button type="submit" className="btn-primary w-full">
-                Simpan Perubahan
-              </button>
             </div>
           </form>
         </div>
