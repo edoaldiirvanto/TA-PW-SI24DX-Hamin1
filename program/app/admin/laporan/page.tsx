@@ -513,7 +513,6 @@ export default function AdminLaporanPage() {
           aside,
           header button,
           header select,
-          header button,
           .print\\:hidden {
             display: none !important;
           }
