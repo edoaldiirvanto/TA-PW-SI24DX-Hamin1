@@ -170,6 +170,14 @@ export default function KelolaLayananPage() {
     setPesan("Gagal memperbarui informasi layanan.");
   }
 }
+  async function handleLogout() {
+    try {
+      await api.post("/auth/logout");
+      window.location.href = "/login";
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  }
 
 async function simpanLayananBaru(e: React.FormEvent<HTMLFormElement>) {
   e.preventDefault();
@@ -256,13 +264,23 @@ async function simpanLayananBaru(e: React.FormEvent<HTMLFormElement>) {
           ))}
         </nav>
 
-        <div className="border-t border-slate-800 p-4">
-          <Link
-            href="/"
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-300 transition hover:bg-slate-800 hover:text-white"
-          >
-            ← Kembali ke Beranda
-          </Link>
+        <div className="border-t border-base-300 p-4">
+          <div className="flex flex-col gap-2">
+            <Link
+              href="/"
+              className="daisy-btn daisy-btn-ghost h-11 min-h-11 w-full justify-center text-slate-700 hover:bg-base-300 hover:text-slate-900"
+            >
+              Kembali ke Beranda
+            </Link>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="daisy-btn daisy-btn-error daisy-btn-outline h-11 min-h-11 w-full"
+            >
+              Keluar
+            </button>
+          </div>
         </div>
       </aside>
 
