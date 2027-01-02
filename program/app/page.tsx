@@ -64,7 +64,7 @@ export default function Home() {
         PELAYANAN ADMINISTRASI DESA DIGITAL
       </div>
 
-      <h2 className="max-w-2xl text-4xl font-extrabold leading-[1.2] tracking-tight text-slate-900 sm:text-5xl xl:text-[58px]">
+      <h2 className="max-w-2xl text-2xl font-extrabold leading-[1.2] tracking-tight text-slate-900 sm:text-3xl lg:text-4xl xl:text-[42px]">
         Urus Surat Desa Kini Lebih{" "}
         <span className="text-blue-600">Mudah dan Praktis.</span>
       </h2>
