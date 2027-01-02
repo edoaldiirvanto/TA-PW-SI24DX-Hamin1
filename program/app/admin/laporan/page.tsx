@@ -186,7 +186,7 @@ export default function AdminLaporanPage() {
             <h1 className="text-xl font-extrabold tracking-tight">
               E-SURAT DESA
             </h1>
-            <p className="mt-1 text-xs text-base-context/60">
+            <p className="mt-1 text-xs text-base-content/60">
               Panel Administrasi Desa
             </p>
           </div>
@@ -301,9 +301,6 @@ export default function AdminLaporanPage() {
               <h2 className="mt-1 text-xl font-extrabold text-slate-900 sm:text-2xl">
                 Rekapitulasi Tahun {selectedYear}
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Ikhtisar pelayanan administrasi desa.
-              </p>
             </div>
 
             <span className="daisy-badge daisy-badge-success daisy-badge-outline">
