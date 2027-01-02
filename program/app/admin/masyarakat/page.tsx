@@ -472,16 +472,16 @@ const simpanEdit = async () => {
           {/* INFORMASI */}
           <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5">
             <div className="flex items-start gap-3">
-              <span className="text-xl">ℹ️</span>
               <div>
                 <p className="font-bold text-blue-900">
                   Informasi Data Masyarakat
                 </p>
                 <p className="mt-1 text-sm leading-6 text-blue-800">
-                  Data masyarakat pada halaman ini masih menggunakan data
-                  simulasi. Setelah backend dan database terintegrasi, daftar
-                  warga akan ditampilkan berdasarkan akun yang melakukan
-                  registrasi pada sistem.
+                  <p className="mt-1 text-sm leading-6 text-blue-800">
+                    Data masyarakat ditampilkan berdasarkan akun yang telah
+                    terdaftar pada sistem E-SURAT DESA. Admin dapat melihat
+                    informasi warga dan jumlah pengajuan yang telah dilakukan.
+                  </p>
                 </p>
               </div>
             </div>
