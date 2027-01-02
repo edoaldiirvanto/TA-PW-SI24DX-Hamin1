@@ -78,31 +78,31 @@ export default function KelolaLayananPage() {
   const totalNonaktif = layanan.filter((item) => !item.aktif).length;
 
   async function ubahStatus(id: string) {
-  const layananDipilih = layanan.find((item) => item.id === id);
+    const layananDipilih = layanan.find((item) => item.id === id);
 
-  if (!layananDipilih) {
-    return;
+    if (!layananDipilih) {
+      return;
+    }
+
+    try {
+      const response = await api.patch(`/admin/layanan/${id}`, {
+        aktif: !layananDipilih.aktif,
+      });
+
+      setLayanan((sebelumnya) =>
+        sebelumnya.map((item) =>
+          item.id === id
+            ? { ...item, aktif: response.data.data.aktif }
+            : item
+        )
+      );
+
+      setPesan(response.data.message);
+    } catch (error) {
+      console.error("Update status layanan error:", error);
+      setPesan("Gagal memperbarui status layanan.");
+    }
   }
-
-  try {
-    const response = await api.patch(`/admin/layanan/${id}`, {
-      aktif: !layananDipilih.aktif,
-    });
-
-    setLayanan((sebelumnya) =>
-      sebelumnya.map((item) =>
-        item.id === id
-          ? { ...item, aktif: response.data.data.aktif }
-          : item
-      )
-    );
-
-    setPesan(response.data.message);
-  } catch (error) {
-    console.error("Update status layanan error:", error);
-    setPesan("Gagal memperbarui status layanan.");
-  }
-}
 
   async function hapusLayanan(id: string) {
   const layananDipilih = layanan.find((item) => item.id === id);
