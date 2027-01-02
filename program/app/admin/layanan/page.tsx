@@ -375,60 +375,59 @@ async function simpanLayananBaru(e: React.FormEvent<HTMLFormElement>) {
             </div>
           </div>
 
-          {/* PENCARIAN DAN FILTER */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-              <div>
-                <h4 className="font-bold text-slate-900">
-                  Pengaturan Daftar Layanan
-                </h4>
-                <p className="mt-1 text-sm text-slate-500">
-                  Cari dan filter layanan berdasarkan status.
-                </p>
+                    {/* PENCARIAN DAN FILTER */}
+          <div className="daisy-card border border-base-300 bg-base-100 shadow-sm">
+            <div className="daisy-card-body p-5">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                  <h4 className="font-bold">
+                    Pengaturan Daftar Layanan
+                  </h4>
+                  <p className="text-sm text-base-content/60">
+                    Cari dan filter layanan berdasarkan status.
+                  </p>
+                </div>
+
+                <div className="flex w-full flex-col gap-3 sm:flex-row lg:w-auto">
+                  <input
+                    type="text"
+                    value={pencarian}
+                    onChange={(e) => setPencarian(e.target.value)}
+                    placeholder="Cari nama layanan..."
+                    className="daisy-input daisy-input-bordered w-full sm:min-w-64"
+                  />
+
+                  <select
+                    value={filterStatus}
+                    onChange={(e) => setFilterStatus(e.target.value)}
+                    className="daisy-select daisy-select-bordered w-full sm:w-40"
+                  >
+                    <option value="Semua">Semua Status</option>
+                    <option value="Aktif">Aktif</option>
+                    <option value="Nonaktif">Nonaktif</option>
+                  </select>
+                </div>
               </div>
 
-              <div className="flex w-full flex-col gap-3 sm:flex-row lg:w-auto">
-                <input
-                  type="text"
-                  value={pencarian}
-                  onChange={(e) => setPencarian(e.target.value)}
-                  placeholder="Cari nama layanan..."
-                  className="form-input w-full sm:min-w-64"
-                />
+              <div className="flex flex-wrap justify-between gap-2 text-xs text-base-content/60">
+                <span>
+                  Menampilkan{" "}
+                  <strong>{hasilFilter.length}</strong> dari {layanan.length} layanan
+                </span>
 
-                <select
-                  value={filterStatus}
-                  onChange={(e) => setFilterStatus(e.target.value)}
-                  className="form-input w-full sm:w-40"
-                >
-                  <option value="Semua">Semua Status</option>
-                  <option value="Aktif">Aktif</option>
-                  <option value="Nonaktif">Nonaktif</option>
-                </select>
+                {(pencarian || filterStatus !== "Semua") && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPencarian("");
+                      setFilterStatus("Semua");
+                    }}
+                    className="daisy-btn daisy-btn-ghost daisy-btn-xs text-primary"
+                  >
+                    Reset Filter
+                  </button>
+                )}
               </div>
-            </div>
-
-            <div className="mt-4 flex flex-wrap justify-between gap-2 text-xs text-slate-500">
-              <span>
-                Menampilkan{" "}
-                <strong className="text-slate-800">
-                  {hasilFilter.length}
-                </strong>{" "}
-                dari {layanan.length} layanan
-              </span>
-
-              {(pencarian || filterStatus !== "Semua") && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPencarian("");
-                    setFilterStatus("Semua");
-                  }}
-                  className="font-semibold text-blue-600 hover:text-blue-800"
-                >
-                  Reset Filter
-                </button>
-              )}
             </div>
           </div>
 
