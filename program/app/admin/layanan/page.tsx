@@ -332,40 +332,46 @@ async function simpanLayananBaru(e: React.FormEvent<HTMLFormElement>) {
 
           {/* STATISTIK */}
           <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">
-                Total Layanan
-              </p>
-              <p className="mt-2 text-3xl font-extrabold text-slate-900">
-                {layanan.length}
-              </p>
-              <p className="mt-1 text-xs text-slate-400">
-                Seluruh jenis layanan
-              </p>
+            <div className="daisy-card border border-base-300 bg-base-100 shadow-sm">
+              <div className="daisy-card-body p-5">
+                <p className="text-sm text-base-content/60">
+                  Total Layanan
+                </p>
+                <h3 className="text-3xl font-bold">
+                  {layanan.length}
+                </h3>
+                <p className="text-xs text-base-content/50">
+                  Seluruh jenis layanan
+                </p>
+              </div>
             </div>
 
-            <div className="rounded-2xl border border-green-100 bg-white p-5 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">
-                Layanan Aktif
-              </p>
-              <p className="mt-2 text-3xl font-extrabold text-green-600">
-                {totalAktif}
-              </p>
-              <p className="mt-1 text-xs text-slate-400">
-                Tersedia untuk masyarakat
-              </p>
+            <div className="daisy-card border border-base-300 bg-base-100 shadow-sm">
+              <div className="daisy-card-body p-5">
+                <p className="text-sm text-base-content/60">
+                  Layanan Aktif
+                </p>
+                <h3 className="text-3xl font-bold text-success">
+                  {totalAktif}
+                </h3>
+                <p className="text-xs text-base-content/50">
+                  Tersedia untuk masyarakat
+                </p>
+              </div>
             </div>
 
-            <div className="rounded-2xl border border-red-100 bg-white p-5 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">
-                Layanan Nonaktif
-              </p>
-              <p className="mt-2 text-3xl font-extrabold text-red-600">
-                {totalNonaktif}
-              </p>
-              <p className="mt-1 text-xs text-slate-400">
-                Tidak tersedia sementara
-              </p>
+            <div className="daisy-card border border-base-300 bg-base-100 shadow-sm">
+              <div className="daisy-card-body p-5">
+                <p className="text-sm text-base-content/60">
+                  Layanan Nonaktif
+                </p>
+                <h3 className="text-3xl font-bold text-error">
+                  {totalNonaktif}
+                </h3>
+                <p className="text-xs text-base-content/50">
+                  Tidak tersedia sementara
+                </p>
+              </div>
             </div>
           </div>
 
