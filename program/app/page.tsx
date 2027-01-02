@@ -55,7 +55,7 @@ export default function Home() {
   <div className="pointer-events-none absolute -right-32 -top-32 h-[500px] w-[500px] rounded-full bg-blue-200/30 blur-3xl" />
   <div className="pointer-events-none absolute -bottom-40 -left-32 h-[400px] w-[400px] rounded-full bg-indigo-200/30 blur-3xl" />
 
-  <div className="container-main relative grid min-h-[560px] grid-cols-1 items-center gap-12 py-14 lg:grid-cols-2 lg:gap-12 lg:py-20 xl:gap-16">
+  <div className="container-main relative grid min-h-[460px] grid-cols-1 items-center gap-10 py-8 lg:grid-cols-2 lg:gap-10 lg:py-12 xl:gap-12">
 
     {/* KONTEN KIRI */}
     <div className="min-w-0">
